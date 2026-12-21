@@ -8,11 +8,13 @@
     --line: #e4ded2;
     --accent: #1f5e4b;
     --accent-ink: #ffffff;
+    --accent-soft: #e7efe9;
     --ok: #2f7d5b;
     --wait: #b5791f;
     --danger: #b23a2e;
     --info: #2f6fa3;
     --boon: #7457a8;
+    --shadow: 0 6px 18px rgba(35, 32, 27, 0.06);
 
     /* Metrics and type */
     --cell: 28px;
@@ -48,7 +50,7 @@ body {
     overflow: hidden;
     background: var(--bg);
     color: var(--ink);
-    font: 400 13px/1.45 var(--sans);
+    font: 400 14px/1.45 var(--sans);
     -webkit-user-select: none;
     user-select: none;
 }
@@ -56,6 +58,12 @@ body {
 button {
     border-radius: 10px;
     font: inherit;
+    cursor: pointer;
+}
+
+h1,
+h2 {
+    font-family: var(--sans);
 }
 
 .mono {
@@ -64,102 +72,259 @@ button {
 }
 
 .dim {
-    color: var(--ash);
+    color: var(--muted);
 }
 
 .grow {
     flex: 1;
 }
 
-/* Status rail */
+/* Top bar */
 
-.rail {
+.topbar {
+    z-index: 2;
     display: flex;
     align-items: center;
-    gap: 8px;
-    flex: 0 0 var(--cell);
-    height: var(--cell);
-    padding: 0 8px;
+    gap: 12px;
+    flex: 0 0 48px;
+    height: 48px;
+    padding: 0 16px;
     border-bottom: 1px solid var(--line);
-    background: var(--iron-1);
+    background: var(--surface);
+    box-shadow: var(--shadow);
 }
 
-.lamp {
-    width: 8px;
-    height: 8px;
-    flex: 0 0 8px;
-    background: var(--ash);
+.brand {
+    flex: none;
+    font: 600 15px/1 var(--sans);
+    letter-spacing: -0.01em;
 }
 
-.lamp.off {
-    background: var(--ash);
+.pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    height: 26px;
+    padding: 0 10px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--muted);
+    font-size: 12px;
 }
 
-.lamp.ok {
-    background: var(--lamp-ok);
+#pill-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
-.lamp.wait {
-    background: var(--lamp-wait);
+.dot {
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--muted);
 }
 
-.lamp.portal {
-    background: var(--lamp-portal);
+.pill.is-live {
+    border-color: #d7e4dc;
+    background: var(--accent-soft);
+    color: var(--accent);
 }
 
-.lamp.boon {
-    background: var(--lamp-boon);
+.pill.is-live .dot {
+    background: var(--ok);
 }
 
-.lamp.stop {
-    background: var(--lamp-stop);
+.pill.is-stopped {
+    border-color: #e7c9c4;
+    background: #fbeeec;
+    color: var(--danger);
 }
 
-.rail-btn {
+.pill.is-stopped .dot {
+    background: var(--danger);
+}
+
+.pill.is-error {
+    border-color: #e7c9c4;
+    color: var(--danger);
+}
+
+.connect {
+    flex: none;
+    height: 30px;
+    padding: 0 14px;
+    border: 1px solid var(--accent);
+    border-radius: 10px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font: 600 13px var(--sans);
+}
+
+.connect:hover {
+    filter: brightness(1.08);
+}
+
+.connect:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+.chip {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+    height: 22px;
+    padding: 0 8px;
+    border: 1px solid #c9dbea;
+    border-radius: 999px;
+    background: #eef4f9;
+    color: var(--info);
+    font-size: 11px;
+}
+
+.icon-btn {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 30px;
+    height: 30px;
     border: 1px solid transparent;
+    border-radius: 10px;
     background: transparent;
-    color: var(--ash);
-    font: 400 11px var(--mono), monospace;
-    padding: 1px 4px;
-    cursor: pointer;
+    color: var(--muted);
 }
 
-.rail-btn:hover {
-    border-color: var(--line);
-    color: var(--bone);
+.icon-btn:hover {
+    background: var(--surface-2);
+    color: var(--ink);
 }
 
-.rail-btn[aria-pressed="true"] {
-    background: var(--bone);
-    color: var(--iron-0);
+.icon-btn[aria-pressed="true"] {
+    border-color: #d7e4dc;
+    background: var(--accent-soft);
+    color: var(--accent);
 }
 
-/* Queue */
+.icon {
+    display: block;
+    width: 16px;
+    height: 16px;
+}
 
-#queue {
+/* Deck: nav + workspace */
+
+.deck {
+    display: flex;
     flex: 1;
     min-height: 0;
+}
+
+.nav {
+    display: flex;
+    flex: 0 0 88px;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px 8px;
+    border-right: 1px solid var(--line);
+    background: var(--surface);
     overflow-y: auto;
-    padding: 8px;
 }
 
-#queue::-webkit-scrollbar {
-    width: 8px;
+.nav button {
+    width: 100%;
+    padding: 8px 6px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--muted);
+    font: 500 12px var(--sans);
 }
 
-#queue::-webkit-scrollbar-thumb {
-    background: var(--line);
+.nav button:hover {
+    background: var(--surface-2);
+    color: var(--ink);
 }
 
-.empty {
-    margin: 0;
-    color: var(--ash);
+.nav button[aria-pressed="true"] {
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 600;
 }
+
+.workspace {
+    flex: 1;
+    min-width: 0;
+    padding: 24px;
+    overflow-y: auto;
+}
+
+.page {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.page[hidden] {
+    display: none;
+}
+
+.page h1 {
+    margin: 0 0 18px;
+    font: 600 20px/1.2 var(--sans);
+    letter-spacing: -0.01em;
+}
+
+/* Portal policy row */
+
+.bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 16px;
+}
+
+.bar-label {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.seg {
+    display: inline-flex;
+    padding: 2px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface-2);
+}
+
+.seg button {
+    height: 26px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--muted);
+    font: 500 12px var(--sans);
+}
+
+.seg button[aria-pressed="true"] {
+    background: var(--surface);
+    color: var(--accent);
+    box-shadow: 0 1px 2px rgba(35, 32, 27, 0.08);
+}
+
+/* Queue cards */
 
 .card {
-    margin: 0 0 8px;
+    margin: 0 0 12px;
     border: 1px solid var(--line);
-    background: var(--iron-1);
+    border-radius: 12px;
+    background: var(--surface);
+    box-shadow: var(--shadow);
 }
 
 .card:last-child {
@@ -168,18 +333,19 @@ button {
 
 .card h2 {
     margin: 0;
-    padding: 4px 8px;
+    padding: 10px 14px;
     border-bottom: 1px solid var(--line);
-    color: var(--bone);
-    font: 600 11px var(--sans), system-ui, sans-serif;
-    letter-spacing: 0.04em;
+    color: var(--ink);
+    font: 600 13px var(--sans);
+    letter-spacing: 0;
+    text-transform: none;
 }
 
 .card-body {
     display: flex;
     flex-direction: column;
-    gap: 6px;
-    padding: 6px 8px;
+    gap: 8px;
+    padding: 10px 14px;
 }
 
 .entry {
@@ -195,10 +361,10 @@ button {
 }
 
 .idx {
-    width: 18px;
     flex: 0 0 18px;
-    color: var(--ash);
-    font: 400 11px var(--mono), monospace;
+    width: 18px;
+    color: var(--muted);
+    font: 400 11px var(--mono);
 }
 
 .name {
@@ -211,34 +377,40 @@ button {
 
 .card-text {
     margin: 0 0 0 26px;
-    color: var(--ash);
+    color: var(--muted);
     font-size: 12px;
 }
 
 .act {
     flex: 0 0 auto;
+    padding: 3px 10px;
     border: 1px solid var(--line);
-    background: var(--iron-2);
-    color: var(--bone);
-    font: 600 11px var(--sans), system-ui, sans-serif;
-    padding: 1px 8px;
-    cursor: pointer;
+    border-radius: 10px;
+    background: var(--surface-2);
+    color: var(--ink);
+    font: 600 12px var(--sans);
 }
 
 .act:hover {
-    background: var(--bone);
-    color: var(--iron-0);
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--accent-ink);
+}
+
+.empty {
+    margin: 0;
+    color: var(--muted);
 }
 
 /* Audit ticker */
 
 .log {
-    margin: 10px 0 0;
-    padding: 6px 0 0;
+    margin: 16px 0 0;
+    padding: 10px 0 0;
     border-top: 1px solid var(--line);
     list-style: none;
-    color: var(--ash);
-    font: 400 10px/1.6 var(--mono), monospace;
+    color: var(--muted);
+    font: 400 10px/1.7 var(--mono);
 }
 
 .log li {
@@ -247,103 +419,139 @@ button {
     white-space: nowrap;
 }
 
-/* Dock */
+/* Mounts for the lane cards (their internals are unchanged) */
 
-.dock {
+#forge-mount,
+#craft-mount,
+#siege-mount,
+#bag-mount,
+#town-mount {
     display: flex;
-    flex: 0 0 var(--cell);
-    border-top: 1px solid var(--line);
+    flex-direction: column;
+    gap: 12px;
 }
 
-.dock button {
-    flex: 1;
-    height: var(--cell);
-    border: 0;
-    border-right: 1px solid var(--line);
-    background: var(--iron-1);
-    color: var(--bone);
-    font: 600 11px var(--sans), system-ui, sans-serif;
-    cursor: pointer;
+#forge-mount > *,
+#craft-mount > *,
+#siege-mount > *,
+#bag-mount > *,
+#town-mount > * {
+    border-radius: 12px;
 }
 
-.dock button:last-child {
-    border-right: 0;
+/* The card modules still letter-space their headings; the Deck is sentence case. */
+.workspace h2,
+.workspace .inv-label,
+.workspace .forge-head h2 {
+    text-transform: none;
+    letter-spacing: 0;
 }
 
-.dock button:hover {
-    background: var(--bone);
-    color: var(--iron-0);
+/* Config */
+
+.config-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
 }
 
-/* Portal gates: a square segmented row, the active policy inverted */
-
-.gates {
+.setting {
     display: flex;
-    flex: 0 0 var(--cell);
-    border-top: 1px solid var(--line);
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 16px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+    box-shadow: var(--shadow);
 }
 
-.gates button {
-    flex: 1;
-    height: var(--cell);
-    border: 0;
-    border-right: 1px solid var(--line);
-    background: var(--iron-1);
-    color: var(--ash);
-    font: 500 11px var(--mono), monospace;
-    cursor: pointer;
+.setting h2 {
+    margin: 0 0 4px;
+    font: 600 13px var(--sans);
 }
 
-.gates button:last-child {
-    border-right: 0;
+.switch {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface-2);
+    color: var(--ink);
+    font: 500 13px var(--sans);
+    text-align: left;
 }
 
-.gates button[aria-pressed="true"] {
-    background: var(--bone);
-    color: var(--iron-0);
+.switch:hover {
+    border-color: var(--accent);
 }
 
-.gates button:focus-visible {
-    outline: 1px solid var(--bone);
-    outline-offset: -3px;
+.switch[aria-pressed="true"] {
+    border-color: #cfe0d7;
+    background: var(--accent-soft);
+    color: var(--accent);
 }
 
-/* Stop latch */
+.meta {
+    margin: 0;
+    color: var(--muted);
+    font-size: 12px;
+}
 
-.latch {
+.btn {
+    padding: 7px 14px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface-2);
+    color: var(--ink);
+    font: 500 13px var(--sans);
+}
+
+.btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.btn:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+/* Footer: the stop latch */
+
+.footer {
     flex: 0 0 auto;
-    padding: 6px 8px;
+    padding: 12px 24px;
     border-top: 1px solid var(--line);
-    background: var(--iron-1);
+    background: var(--surface);
 }
 
 .stop {
     width: 100%;
-    height: var(--cell);
-    border: 1px solid var(--line);
-    background: var(--iron-1);
-    color: var(--ash);
-    font: 600 12px var(--sans), system-ui, sans-serif;
-    cursor: pointer;
+    height: 40px;
+    border: 1px solid var(--danger);
+    border-radius: 10px;
+    background: transparent;
+    color: var(--danger);
+    font: 600 13px var(--sans);
 }
 
 .stop:hover {
-    border-color: var(--lamp-stop);
-    color: var(--lamp-stop);
+    background: #fbeeec;
 }
 
 .stop[aria-pressed="true"] {
-    background: var(--lamp-stop);
-    border-color: var(--lamp-stop);
-    color: var(--iron-0);
+    border-color: var(--danger);
+    background: var(--danger);
+    color: #ffffff;
 }
 
 /* Latched: nothing dispatches, nothing animates */
 
-body.stopped .dock button,
 body.stopped .act {
     pointer-events: none;
-    color: var(--ash);
+    opacity: 0.5;
 }
 
 body.stopped * {
@@ -351,57 +559,55 @@ body.stopped * {
     transition: none !important;
 }
 
-/* Compact: cards lose their prose, the ticker disappears */
+/* Narrow windows: the nav becomes a bottom tab bar */
 
-body.compact .card {
-    margin-bottom: 4px;
+@media (max-width: 719px) {
+    .topbar {
+        gap: 8px;
+        padding: 0 12px;
+    }
+
+    .brand {
+        font-size: 14px;
+    }
+
+    .deck {
+        flex-direction: column;
+    }
+
+    .nav {
+        order: 2;
+        flex: 0 0 auto;
+        flex-direction: row;
+        gap: 4px;
+        padding: 6px 8px;
+        border-top: 1px solid var(--line);
+        border-right: 0;
+        overflow-x: auto;
+    }
+
+    .nav button {
+        flex: 0 0 auto;
+        width: auto;
+        padding: 8px 12px;
+    }
+
+    .workspace {
+        order: 1;
+        padding: 16px;
+    }
+
+    .footer {
+        padding: 8px 16px;
+    }
+
+    .stop {
+        height: 36px;
+    }
 }
 
-body.compact .card-body {
-    gap: 3px;
-    padding: 4px 6px;
-}
-
-body.compact .card-text,
-body.compact .log {
-    display: none;
-}
-
-/* Tool panel: the forge and the inventory take the queue's place */
-
-.panel {
-    flex: 1;
-    min-height: 0;
-    overflow-y: auto;
-    padding: 8px;
-    background: var(--iron-0);
-}
-
-.panel::-webkit-scrollbar {
-    width: 8px;
-}
-
-.panel::-webkit-scrollbar-thumb {
-    background: var(--line);
-}
-
-body.panel-open #queue {
-    display: none;
-}
-
-.town-slot {
-    flex: 0 0 auto;
-    max-height: 45%;
-    overflow-y: auto;
-    padding: 8px;
-    border-top: 1px solid var(--line);
-    background: var(--iron-0);
-}
-
-.chip {
-    padding: 0 4px;
-    border: 1px solid var(--lamp-portal);
-    color: var(--lamp-portal);
-    font-size: 10px;
-    line-height: 16px;
+@media (max-width: 520px) {
+    .chip {
+        display: none;
+    }
 }

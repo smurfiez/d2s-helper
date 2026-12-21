@@ -4,6 +4,7 @@ import {
 	formatState,
 	queueOrder,
 	stopKeydown,
+	windowSizeFor,
 	type QueueCard,
 	type Snapshot,
 } from "./viewmodel";
@@ -110,5 +111,15 @@ describe("armWhile", () => {
 		expect(armWhile(true, true)).toBe(false);
 		expect(armWhile(false, true)).toBe(false);
 		expect(armWhile(true, false)).toBe(true);
+	});
+});
+
+describe("windowSizeFor", () => {
+	test("compact is the small helper window", () => {
+		expect(windowSizeFor("compact")).toEqual({ width: 380, height: 560 });
+	});
+
+	test("expanded is the pre-maximize fallback size", () => {
+		expect(windowSizeFor("expanded")).toEqual({ width: 1100, height: 760 });
 	});
 });

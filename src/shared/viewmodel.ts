@@ -101,3 +101,10 @@ export function stopKeydown(e: KeyboardEvent): boolean {
 export function armWhile(visible: boolean, stopped = false): boolean {
 	return visible && !stopped;
 }
+
+export type WindowMode = "compact" | "expanded";
+
+/** The window size for each mode: expanded is the pre-maximize fallback. */
+export function windowSizeFor(mode: WindowMode): { width: number; height: number } {
+	return mode === "compact" ? { width: 380, height: 560 } : { width: 1100, height: 760 };
+}

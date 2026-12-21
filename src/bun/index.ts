@@ -21,7 +21,7 @@ import type {
 	ToggleRequest,
 } from "../shared/rpc";
 import type { MoveCommand } from "../shared/sortplan";
-import type { QueueCard, Snapshot } from "../shared/viewmodel";
+import { windowSizeFor, type QueueCard, type Snapshot } from "../shared/viewmodel";
 import { AuditLog } from "./audit";
 import { CDP } from "./cdp";
 import { loadFixtures, type Fixtures } from "./fixtures";
@@ -429,6 +429,17 @@ const rpc = BrowserView.defineRPC<ShellRPC>({
 				return ok();
 			},
 			setStopped: (request) => setStopped(request),
+			setWindowMode: ({ mode }) => {
+				if (mode === "compact") {
+					mainWindow.unmaximize();
+					const size = windowSizeFor("compact");
+					mainWindow.setSize(size.width, size.height);
+				} else {
+					mainWindow.maximize();
+				}
+				return ok();
+			},
+			checkUpdates: () => runUpdateCheck(),
 			inventoryRead: () => readInventory(),
 			inventorySort: ({ container }) => sortInventory(container),
 			inventoryUndo: () => undoInventory(),
@@ -458,15 +469,16 @@ const mainWindow = new BrowserWindow({
 	title: "d2s-helper",
 	url: "views://mainview/index.html",
 	frame: {
-		width: 320,
-		height: 300,
-		x: 80,
-		y: 80,
+		width: 1100,
+		height: 760,
 	},
 	rpc,
 });
 
 mainWindow.setAlwaysOnTop(settings.get().alwaysOnTop);
+// A normal maximized window (not immersive fullscreen) so the game stays
+// reachable beside it.
+mainWindow.maximize();
 
 // -- tray -------------------------------------------------------------------
 
@@ -493,9 +505,10 @@ function paintTray(): void {
 	]);
 }
 
-async function runUpdateCheck(): Promise<void> {
+async function runUpdateCheck(): Promise<Snapshot["update"]> {
 	state.update = await checkForUpdate();
 	pushSnapshot();
+	return state.update;
 }
 
 tray.on("tray-clicked", (event) => {

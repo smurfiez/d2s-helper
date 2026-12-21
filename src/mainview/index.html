@@ -7,33 +7,110 @@
     <link rel="stylesheet" href="index.css">
 </head>
 <body>
-    <header class="rail">
-        <span class="lamp off" id="lamp"></span>
-        <span class="mono" id="state">not attached</span>
-        <span class="chip mono" id="update" hidden></span>
+    <header class="topbar">
+        <span class="brand">d2-lite</span>
+        <span class="pill" id="pill">
+            <i class="dot" id="dot"></i>
+            <span id="pill-text">Not connected</span>
+        </span>
+        <button id="connect" class="connect" type="button">Connect</button>
+        <span class="chip" id="update" hidden></span>
         <span class="grow"></span>
-        <span class="mono dim" id="build">fixtures -</span>
-        <button id="pin" class="rail-btn" type="button" title="Always on top" aria-pressed="false">pin</button>
-        <button id="compact" class="rail-btn" type="button" title="Compact mode" aria-pressed="true">expand</button>
+        <button id="pin" class="icon-btn" type="button" title="Always on top" aria-pressed="false">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 3h6l-1 6 3 3v2H7v-2l3-3z"></path>
+                <path d="M12 14v7"></path>
+            </svg>
+        </button>
+        <button id="compact" class="icon-btn" type="button" title="Compact window" aria-pressed="false">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="4" y="5" width="16" height="14" rx="2"></rect>
+                <path d="M4 9h16"></path>
+            </svg>
+        </button>
     </header>
-    <main id="queue" aria-live="polite">
-        <p class="empty">Nothing needs you.</p>
-    </main>
-    <section id="panel" class="panel" aria-label="Tool card" hidden></section>
-    <nav class="gates" id="gates" aria-label="Advance policy">
-        <button type="button" data-policy="next" aria-pressed="true">Next tier</button>
-        <button type="button" data-policy="repeat" aria-pressed="false">Same tier</button>
-    </nav>
-    <div id="town" class="town-slot" hidden></div>
-    <nav class="dock" id="dock" aria-label="Game actions">
-        <button type="button" data-panel="forge">Forge</button>
-        <button type="button" data-panel="craft">Craft</button>
-        <button type="button" data-kind="game-api" data-name="startSiege">Siege</button>
-        <button type="button" data-panel="inventory">Inv</button>
-        <button type="button" data-panel="town">Town</button>
-    </nav>
-    <footer class="latch">
-        <button id="stop" class="stop" type="button" aria-pressed="false">■ Stop everything</button>
+
+    <div class="deck">
+        <nav class="nav" id="nav" aria-label="Sections">
+            <button type="button" data-page="now" aria-pressed="true">Now</button>
+            <button type="button" data-page="forge" aria-pressed="false">Forge</button>
+            <button type="button" data-page="craft" aria-pressed="false">Craft</button>
+            <button type="button" data-page="siege" aria-pressed="false">Siege</button>
+            <button type="button" data-page="bag" aria-pressed="false">Bag</button>
+            <button type="button" data-page="town" aria-pressed="false">Town</button>
+            <button type="button" data-page="config" aria-pressed="false">Config</button>
+        </nav>
+
+        <main class="workspace" id="workspace">
+            <section class="page" data-page="now">
+                <h1>Now</h1>
+                <div id="queue" aria-live="polite">
+                    <p class="empty">Nothing needs you.</p>
+                </div>
+                <div class="bar">
+                    <span class="bar-label">Portal policy</span>
+                    <div class="seg" aria-label="Portal policy">
+                        <button type="button" data-policy="next" aria-pressed="true">Next tier</button>
+                        <button type="button" data-policy="repeat" aria-pressed="false">Same tier</button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="page" data-page="forge" hidden>
+                <h1>Forge</h1>
+                <div id="forge-mount"></div>
+            </section>
+
+            <section class="page" data-page="craft" hidden>
+                <h1>Craft</h1>
+                <div id="craft-mount"></div>
+            </section>
+
+            <section class="page" data-page="siege" hidden>
+                <h1>Siege</h1>
+                <div id="siege-mount"></div>
+            </section>
+
+            <section class="page" data-page="bag" hidden>
+                <h1>Bag</h1>
+                <div id="bag-mount"></div>
+            </section>
+
+            <section class="page" data-page="town" hidden>
+                <h1>Town</h1>
+                <div id="town-mount"></div>
+            </section>
+
+            <section class="page" data-page="config" hidden>
+                <h1>Config</h1>
+                <div class="config-grid">
+                    <section class="setting">
+                        <h2>Watcher</h2>
+                        <button class="switch" type="button" data-toggle="advance" aria-pressed="false">Advance tiers</button>
+                        <button class="switch" type="button" data-toggle="siegeAuto" aria-pressed="false">Siege auto-pick</button>
+                        <button class="switch" type="button" data-toggle="craftQueue" aria-pressed="false">Craft queue</button>
+                        <button class="switch" type="button" data-toggle="levelUpNotify" aria-pressed="false">Level-up notify</button>
+                    </section>
+                    <section class="setting">
+                        <h2>Portal policy</h2>
+                        <div class="seg" aria-label="Portal policy">
+                            <button type="button" data-policy="next" aria-pressed="true">Next tier</button>
+                            <button type="button" data-policy="repeat" aria-pressed="false">Same tier</button>
+                        </div>
+                    </section>
+                    <section class="setting">
+                        <h2>Build</h2>
+                        <p class="meta" id="build-stamp">fixtures -</p>
+                        <button class="btn" id="check-updates" type="button">Check for updates</button>
+                        <p class="meta" id="update-status">Not checked yet.</p>
+                    </section>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <footer class="footer">
+        <button id="stop" class="stop" type="button" aria-pressed="false">Stop everything</button>
     </footer>
     <script src="index.js"></script>
 </body>

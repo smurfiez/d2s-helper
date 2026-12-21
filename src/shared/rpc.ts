@@ -7,7 +7,7 @@ import type {
 import type { InventorySnapshot, SortOutcome } from "../bun/inventory";
 import type { AdvancePolicy, Settings, Toggle } from "../bun/settings";
 import type { GameAction } from "./actions";
-import type { Snapshot } from "./viewmodel";
+import type { Snapshot, WindowMode } from "./viewmodel";
 
 // The shell's RPC contract. `Schema.<side>.requests` are requests that side
 // handles; `Schema.<side>.messages` are messages that side receives.
@@ -41,6 +41,10 @@ export type ShellRPC = {
 			setToggle: { params: ToggleRequest; response: ActionResult };
 			setAdvancePolicy: { params: { policy: AdvancePolicy }; response: ActionResult };
 			setStopped: { params: StopRequest; response: ActionResult };
+			/** Compact (unmaximize + small) or expanded (maximize) window. */
+			setWindowMode: { params: { mode: WindowMode }; response: ActionResult };
+			/** Ask the release host for an update; the result lands in Snapshot.update. */
+			checkUpdates: { params: undefined; response: Snapshot["update"] };
 			/** The hero's containers, null when not attached. */
 			inventoryRead: { params: undefined; response: InventorySnapshot | null };
 			/** Sort one container; keeps the returned undo for inventoryUndo. */

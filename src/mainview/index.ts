@@ -4,22 +4,24 @@ import type {
 	ActionResult,
 	AdvancePolicy,
 	ShellRPC,
+	Toggle,
 	ToggleRequest,
 } from "../shared/rpc";
 import {
 	armWhile,
-	formatState,
 	queueOrder,
+	roman,
 	stopKeydown,
 	type QueueCard,
 	type Snapshot,
+	type WindowMode,
 } from "../shared/viewmodel";
 import { CRAFT_BASES_BY_CLASS } from "../shared/craftplan";
 import { mountCraftCard } from "./cards/craft";
 import { createForgeCard } from "./cards/forge";
 import { mountInventoryCard } from "./cards/inventory";
 import { renderLevelUpCard } from "./cards/levelup";
-import { renderSiegeBoonCard, renderSiegeDoorCard } from "./cards/siege";
+import { renderSiegeBoonCard, renderSiegeControls, renderSiegeDoorCard } from "./cards/siege";
 import { renderTownCard } from "./cards/town";
 
 const byId = <T extends HTMLElement>(id: string): T => {
@@ -28,24 +30,41 @@ const byId = <T extends HTMLElement>(id: string): T => {
 	return node as T;
 };
 
-const lamp = byId<HTMLSpanElement>("lamp");
-const stateText = byId<HTMLSpanElement>("state");
-const buildText = byId<HTMLSpanElement>("build");
+const pill = byId<HTMLSpanElement>("pill");
+const pillText = byId<HTMLSpanElement>("pill-text");
+const connectBtn = byId<HTMLButtonElement>("connect");
 const updateChip = byId<HTMLSpanElement>("update");
-const queueEl = byId<HTMLElement>("queue");
-const panelEl = byId<HTMLElement>("panel");
-const townEl = byId<HTMLElement>("town");
-const dock = byId<HTMLElement>("dock");
-const stopBtn = byId<HTMLButtonElement>("stop");
 const pinBtn = byId<HTMLButtonElement>("pin");
 const compactBtn = byId<HTMLButtonElement>("compact");
-const gates = byId<HTMLElement>("gates");
+const queueEl = byId<HTMLElement>("queue");
+const nav = byId<HTMLElement>("nav");
+const stopBtn = byId<HTMLButtonElement>("stop");
+const buildStamp = byId<HTMLElement>("build-stamp");
+const updateStatus = byId<HTMLElement>("update-status");
+const checkUpdatesBtn = byId<HTMLButtonElement>("check-updates");
+const forgeMount = byId<HTMLElement>("forge-mount");
+const craftMount = byId<HTMLElement>("craft-mount");
+const siegeMount = byId<HTMLElement>("siege-mount");
+const bagMount = byId<HTMLElement>("bag-mount");
+const townMount = byId<HTMLElement>("town-mount");
 
-const COMPACT_KEY = "d2s.compact";
+const TOGGLE_LABEL: Record<Toggle, string> = {
+	advance: "Advance tiers",
+	siegeAuto: "Siege auto-pick",
+	craftQueue: "Craft queue",
+	levelUpNotify: "Level-up notify",
+};
+
+const pages = document.querySelectorAll<HTMLElement>(".page");
+const navButtons = nav.querySelectorAll<HTMLButtonElement>("button[data-page]");
 
 let current: Snapshot | null = null;
 let stopped = false;
-let compact = localStorage.getItem(COMPACT_KEY) !== "0";
+let activePage = "now";
+let windowMode: WindowMode = "expanded";
+let siegeKey = "";
+let flashMessage: string | null = null;
+let flashTimer: ReturnType<typeof setTimeout> | undefined;
 
 const rpc = Electroview.defineRPC<ShellRPC>({
 	handlers: {
@@ -73,15 +92,6 @@ function unwrap<T>(result: ActionResult): T {
 	return result.result as T;
 }
 
-function lampClass(snapshot: Snapshot): string {
-	if (snapshot.stopped) return "stop";
-	if (!snapshot.attached) return "off";
-	if (snapshot.queue.length > 0) return "wait";
-	if (snapshot.siege) return "portal";
-	if (snapshot.craft) return "boon";
-	return "ok";
-}
-
 function render(snapshot: Snapshot): void {
 	current = snapshot;
 	stopped = snapshot.stopped;
@@ -89,26 +99,65 @@ function render(snapshot: Snapshot): void {
 	stopBtn.setAttribute("aria-pressed", String(stopped));
 	stopBtn.title = stopped ? "Release the stop latch" : "Latch the watcher";
 	pinBtn.setAttribute("aria-pressed", String(snapshot.settings.alwaysOnTop));
-	gates.querySelectorAll<HTMLButtonElement>("button[data-policy]").forEach((button) => {
+
+	pill.classList.toggle("is-live", snapshot.attached && !stopped);
+	pill.classList.toggle("is-stopped", stopped);
+	pillText.textContent =
+		flashMessage ??
+		(stopped
+			? "Stopped"
+			: snapshot.attached
+				? `Connected · ${roman(snapshot.act)}·${snapshot.tier ?? "?"}`
+				: "Not connected");
+	connectBtn.hidden = snapshot.attached;
+
+	document.querySelectorAll<HTMLButtonElement>("button[data-policy]").forEach((button) => {
 		button.setAttribute(
 			"aria-pressed",
 			String(button.dataset["policy"] === snapshot.settings.advancePolicy),
 		);
 	});
+	document.querySelectorAll<HTMLButtonElement>("button[data-toggle]").forEach((button) => {
+		const toggle = button.dataset["toggle"] as Toggle;
+		const on = snapshot.settings.toggles[toggle];
+		button.setAttribute("aria-pressed", String(on));
+		button.textContent = `${TOGGLE_LABEL[toggle]} · ${on ? "on" : "off"}`;
+	});
+
 	if (snapshot.update?.available) {
 		updateChip.hidden = false;
-		updateChip.textContent = snapshot.update.version ? `↑ ${snapshot.update.version}` : "↑ update";
+		updateChip.textContent = snapshot.update.version
+			? `Update ${snapshot.update.version}`
+			: "Update available";
 		updateChip.title = "An update is available";
 	} else {
 		updateChip.hidden = true;
 	}
-	stateText.textContent = formatState(snapshot);
-	buildText.textContent = snapshot.stampMismatch
+	updateStatus.textContent = snapshot.update
+		? snapshot.update.available
+			? `Update ${snapshot.update.version ?? ""} available`.trim()
+			: "Up to date"
+		: "Not checked yet.";
+
+	buildStamp.textContent = snapshot.stampMismatch
 		? `${snapshot.gameBuild ?? "fixtures"} · stamp mismatch`
 		: (snapshot.gameBuild ?? "fixtures -");
-	lamp.className = `lamp ${lampClass(snapshot)}`;
+
 	renderQueue(snapshot.queue);
 	renderLog(snapshot.log);
+	if (activePage === "siege") renderSiege(snapshot);
+}
+
+function flash(text: string): void {
+	flashMessage = text;
+	pillText.textContent = text;
+	pill.classList.add("is-error");
+	if (flashTimer) clearTimeout(flashTimer);
+	flashTimer = setTimeout(() => {
+		flashMessage = null;
+		pill.classList.remove("is-error");
+		if (current) render(current);
+	}, 2500);
 }
 
 // -- queue ------------------------------------------------------------------
@@ -174,7 +223,7 @@ function renderCard(data: QueueCard): HTMLElement {
 			body.append(
 				entry(null, "Plan the next pick", "", {
 					label: "Craft",
-					run: () => openPanel("craft"),
+					run: () => showPage("craft"),
 				}),
 			);
 			return root;
@@ -225,7 +274,7 @@ function renderLog(log: Snapshot["log"]): void {
 	queueEl.append(list);
 }
 
-// -- cards ------------------------------------------------------------------
+// -- cards (hosts unchanged) --------------------------------------------------
 
 const forgeCard = createForgeCard({
 	items: async () =>
@@ -251,8 +300,7 @@ const forgeCard = createForgeCard({
 	},
 });
 
-const inventoryHolder = el("div");
-const inventoryCard = mountInventoryCard(inventoryHolder, {
+const inventoryCard = mountInventoryCard(bagMount, {
 	read: async () => rpc.request.inventoryRead().catch(() => null),
 	sort: async (container) => rpc.request.inventorySort({ container }).catch(() => null),
 	undo: async () => rpc.request.inventoryUndo().catch(() => null),
@@ -262,8 +310,7 @@ const inventoryCard = mountInventoryCard(inventoryHolder, {
 
 const townCard = renderTownCard((action) => void act(action));
 
-const craftHolder = el("div");
-const craftCard = mountCraftCard(craftHolder, {
+const craftCard = mountCraftCard(craftMount, {
 	view: async () => rpc.request.craftRead().catch(() => null),
 	queue: () => current?.settings.craftQueue ?? [],
 	saveQueue: async (queue) => {
@@ -284,61 +331,49 @@ const craftCard = mountCraftCard(craftHolder, {
 	stopped: () => stopped,
 });
 
-let panelView: "forge" | "inventory" | "craft" | null = null;
+forgeMount.append(forgeCard.root);
+townMount.append(townCard);
 
-function closePanel(): void {
-	if (panelView === "forge") forgeCard.close();
-	if (panelView === "craft") craftCard.close();
-	panelEl.hidden = true;
-	panelEl.replaceChildren();
-	document.body.classList.remove("panel-open");
-	panelView = null;
+function renderSiege(snapshot: Snapshot): void {
+	const key = `${snapshot.settings.toggles.siegeAuto}|${snapshot.settings.siegePrefs.doors.join(",")}`;
+	if (key === siegeKey && siegeMount.childElementCount > 0) return;
+	siegeKey = key;
+	siegeMount.replaceChildren(
+		renderSiegeControls(
+			{
+				siegeAuto: snapshot.settings.toggles.siegeAuto,
+				doorPrefs: snapshot.settings.siegePrefs.doors,
+			},
+			{
+				act: (action) => void act(action),
+				toggleAuto: (on) => void setToggle("siegeAuto", on),
+			},
+		),
+	);
 }
 
-function openPanel(view: "forge" | "inventory" | "craft"): void {
-	if (panelView === view) {
-		closePanel();
-		return;
-	}
-	if (panelView === "forge") forgeCard.close();
-	if (panelView === "craft") craftCard.close();
-	panelEl.replaceChildren();
-	panelView = view;
-	if (view === "forge") {
-		forgeCard.open();
-		panelEl.append(forgeCard.root);
-	} else if (view === "craft") {
-		craftCard.open();
-		panelEl.append(craftCard.root);
-	} else {
-		panelEl.append(inventoryCard.root);
-		void inventoryCard.refresh();
-	}
-	panelEl.hidden = false;
-	document.body.classList.add("panel-open");
+// -- pages ------------------------------------------------------------------
+
+function showPage(name: string): void {
+	activePage = name;
+	pages.forEach((page) => {
+		page.hidden = page.dataset["page"] !== name;
+	});
+	navButtons.forEach((button) => {
+		button.setAttribute("aria-pressed", String(button.dataset["page"] === name));
+	});
+	if (name === "forge") forgeCard.open();
+	if (name === "craft") craftCard.open();
+	else craftCard.close();
+	if (name === "bag") void inventoryCard.refresh();
+	if (name === "siege" && current) renderSiege(current);
 }
 
-function toggleTown(): void {
-	if (townEl.hidden) {
-		townEl.replaceChildren(townCard);
-		townEl.hidden = false;
-	} else {
-		townEl.replaceChildren();
-		townEl.hidden = true;
-	}
-}
+navButtons.forEach((button) => {
+	button.addEventListener("click", () => showPage(button.dataset["page"] ?? "now"));
+});
 
 // -- dispatch ---------------------------------------------------------------
-
-let flashTimer: ReturnType<typeof setTimeout> | undefined;
-
-function flash(message: string): void {
-	stateText.textContent = message;
-	if (flashTimer) clearTimeout(flashTimer);
-	flashTimer = setTimeout(() => {
-		if (current) stateText.textContent = formatState(current);
-	}, 2500);
-}
 
 async function act(action: ActionRequest): Promise<void> {
 	if (stopped) return;
@@ -377,24 +412,49 @@ async function setAdvancePolicy(policy: AdvancePolicy): Promise<void> {
 
 // -- controls ---------------------------------------------------------------
 
-function paintCompact(): void {
+function paintWindowMode(): void {
+	const compact = windowMode === "compact";
 	document.body.classList.toggle("compact", compact);
-	compactBtn.textContent = compact ? "expand" : "compact";
 	compactBtn.setAttribute("aria-pressed", String(compact));
+	compactBtn.title = compact ? "Expand window" : "Compact window";
 }
 
 compactBtn.addEventListener("click", () => {
-	compact = !compact;
-	localStorage.setItem(COMPACT_KEY, compact ? "1" : "0");
-	paintCompact();
+	windowMode = windowMode === "compact" ? "expanded" : "compact";
+	paintWindowMode();
+	void rpc.request.setWindowMode({ mode: windowMode }).catch(() => {});
 });
 
 pinBtn.addEventListener("click", () => {
 	void setToggle("alwaysOnTop", !(current?.settings.alwaysOnTop ?? false));
 });
 
+connectBtn.addEventListener("click", async () => {
+	connectBtn.disabled = true;
+	connectBtn.textContent = "Connecting…";
+	const result: ActionResult = await rpc.request
+		.attachGame()
+		.catch((error: unknown) => ({ ok: false as const, error: String(error) }));
+	connectBtn.disabled = false;
+	connectBtn.textContent = "Connect";
+	if (!result.ok) flash(result.error);
+	await refresh();
+});
+
 stopBtn.addEventListener("click", () => {
 	void setStopped(!stopped);
+});
+
+checkUpdatesBtn.addEventListener("click", async () => {
+	checkUpdatesBtn.disabled = true;
+	updateStatus.textContent = "Checking…";
+	const result = await rpc.request.checkUpdates().catch(() => null);
+	checkUpdatesBtn.disabled = false;
+	updateStatus.textContent = result
+		? result.available
+			? `Update ${result.version ?? ""} available`.trim()
+			: "Up to date"
+		: "Check failed";
 });
 
 // Escape while focused latches instantly; the global shortcut (registered in
@@ -405,28 +465,16 @@ window.addEventListener("keydown", (event) => {
 	void setStopped(true);
 });
 
-gates.querySelectorAll<HTMLButtonElement>("button[data-policy]").forEach((button) => {
+document.querySelectorAll<HTMLButtonElement>("button[data-policy]").forEach((button) => {
 	button.addEventListener("click", () => {
 		void setAdvancePolicy(button.dataset["policy"] as AdvancePolicy);
 	});
 });
 
-dock
-	.querySelectorAll<HTMLButtonElement>("button[data-kind][data-name]")
-	.forEach((button) => {
-		button.addEventListener("click", () => {
-			void act({
-				kind: button.dataset["kind"] as ActionRequest["kind"],
-				name: button.dataset["name"] ?? "",
-			});
-		});
-	});
-
-dock.querySelectorAll<HTMLButtonElement>("button[data-panel]").forEach((button) => {
+document.querySelectorAll<HTMLButtonElement>("button[data-toggle]").forEach((button) => {
 	button.addEventListener("click", () => {
-		const view = button.dataset["panel"];
-		if (view === "town") toggleTown();
-		else if (view === "forge" || view === "inventory" || view === "craft") openPanel(view);
+		const toggle = button.dataset["toggle"] as Toggle;
+		void setToggle(toggle, !(current?.settings.toggles[toggle] ?? false));
 	});
 });
 
@@ -446,5 +494,6 @@ document.addEventListener("visibilitychange", () => {
 	if (armWhile(document.visibilityState === "visible", stopped)) void refresh();
 });
 
-paintCompact();
+paintWindowMode();
+showPage("now");
 void refresh();
