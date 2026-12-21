@@ -14,6 +14,8 @@ import {
 	type QueueCard,
 	type Snapshot,
 } from "../shared/viewmodel";
+import { CRAFT_BASES_BY_CLASS } from "../shared/craftplan";
+import { mountCraftCard } from "./cards/craft";
 import { createForgeCard } from "./cards/forge";
 import { mountInventoryCard } from "./cards/inventory";
 import { renderLevelUpCard } from "./cards/levelup";
@@ -169,6 +171,12 @@ function renderCard(data: QueueCard): HTMLElement {
 				const { name, text } = summary(offer);
 				body.append(entry(null, name, text));
 			}
+			body.append(
+				entry(null, "Plan the next pick", "", {
+					label: "Craft",
+					run: () => openPanel("craft"),
+				}),
+			);
 			return root;
 		}
 		case "tier-cleared": {
@@ -254,27 +262,54 @@ const inventoryCard = mountInventoryCard(inventoryHolder, {
 
 const townCard = renderTownCard((action) => void act(action));
 
-let panelView: "forge" | "inventory" | null = null;
+const craftHolder = el("div");
+const craftCard = mountCraftCard(craftHolder, {
+	view: async () => rpc.request.craftRead().catch(() => null),
+	queue: () => current?.settings.craftQueue ?? [],
+	saveQueue: async (queue) => {
+		const result = await rpc.request.craftQueueSet({ queue });
+		if (!result.ok) throw new Error(result.error);
+	},
+	act: async (step) =>
+		rpc.request.craftAct({ step }).catch((error: unknown) => ({ ok: false as const, error: String(error) })),
+	start: async () =>
+		rpc.request.craftStart().catch((error: unknown) => ({ ok: false as const, error: String(error) })),
+	collect: async () =>
+		rpc.request
+			.craftCollect()
+			.catch((error: unknown) => ({ ok: false as const, error: String(error), item: null })),
+	suggestions: async (cls, base) =>
+		rpc.request.craftSuggestions({ cls, base }).catch(() => []),
+	bases: (cls) => CRAFT_BASES_BY_CLASS[cls] ?? [],
+	stopped: () => stopped,
+});
+
+let panelView: "forge" | "inventory" | "craft" | null = null;
 
 function closePanel(): void {
 	if (panelView === "forge") forgeCard.close();
+	if (panelView === "craft") craftCard.close();
 	panelEl.hidden = true;
 	panelEl.replaceChildren();
 	document.body.classList.remove("panel-open");
 	panelView = null;
 }
 
-function openPanel(view: "forge" | "inventory"): void {
+function openPanel(view: "forge" | "inventory" | "craft"): void {
 	if (panelView === view) {
 		closePanel();
 		return;
 	}
 	if (panelView === "forge") forgeCard.close();
+	if (panelView === "craft") craftCard.close();
 	panelEl.replaceChildren();
 	panelView = view;
 	if (view === "forge") {
 		forgeCard.open();
 		panelEl.append(forgeCard.root);
+	} else if (view === "craft") {
+		craftCard.open();
+		panelEl.append(craftCard.root);
 	} else {
 		panelEl.append(inventoryCard.root);
 		void inventoryCard.refresh();
@@ -391,7 +426,7 @@ dock.querySelectorAll<HTMLButtonElement>("button[data-panel]").forEach((button) 
 	button.addEventListener("click", () => {
 		const view = button.dataset["panel"];
 		if (view === "town") toggleTown();
-		else if (view === "forge" || view === "inventory") openPanel(view);
+		else if (view === "forge" || view === "inventory" || view === "craft") openPanel(view);
 	});
 });
 

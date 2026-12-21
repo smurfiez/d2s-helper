@@ -7,6 +7,7 @@
 // everything: a latched watcher dispatches nothing, not even a read.
 
 import type { AuditLog } from "./audit";
+import { craftAct, craftRead, craftStep, liveEntry } from "./craft";
 import type { Game } from "./game";
 import { clickExit } from "./input";
 import { LevelUpNotifier, levelUpCards, type LevelUpCard } from "./levelup";
@@ -40,6 +41,7 @@ export class Watcher {
 	private readonly audit: AuditLog;
 	private readonly now: () => number;
 	private readonly onLevelUp?: (cards: LevelUpCard[]) => void;
+	private readonly notify: (title: string, body: string) => void;
 
 	/** When the last press was sent; the exit guard counts from here. */
 	private lastPressAt: number;
@@ -53,6 +55,10 @@ export class Watcher {
 	private readonly notifier = new LevelUpNotifier();
 	private levelUpSeen = false;
 	private lastDoor: SiegeDoorFlag | undefined;
+	/** The last wave the craft forecast diverged at, so it is logged once. */
+	private lastCraftDiverged: string | null = null;
+	/** A finished craft is announced once. */
+	private craftWonSeen = false;
 
 	constructor(deps: {
 		game: Game;
@@ -60,12 +66,14 @@ export class Watcher {
 		audit: AuditLog;
 		now?: () => number;
 		onLevelUp?: (cards: LevelUpCard[]) => void;
+		notify?: (title: string, body: string) => void;
 	}) {
 		this.game = deps.game;
 		this.settings = deps.settings;
 		this.audit = deps.audit;
 		this.now = deps.now ?? Date.now;
 		this.onLevelUp = deps.onLevelUp;
+		this.notify = deps.notify ?? (() => {});
 		// A fresh watcher waits out one guard window before its first press,
 		// so attaching mid-transition never presses into a moving screen.
 		this.lastPressAt = this.now();
@@ -139,6 +147,50 @@ export class Watcher {
 			} else if (cards.length === 0 && this.levelUpSeen) {
 				this.levelUpSeen = false;
 				this.onLevelUp?.([]);
+			}
+
+			// Craft queue: only with a live chooser and a saved target for the
+			// class. A diverged forecast is recorded and left untouched.
+			if (settings.toggles.craftQueue && gameState.craftWon && !this.craftWonSeen) {
+				this.craftWonSeen = true;
+				try {
+					const read = await craftRead(this.game);
+					this.notify("Craft finished", read?.itemName ?? "the craft");
+				} catch {
+					this.notify("Craft finished", "the craft");
+				}
+			}
+			if (!gameState.craftWon) this.craftWonSeen = false;
+			if (settings.toggles.craftQueue && gameState.craftOpen) {
+				const entry = liveEntry(settings.craftQueue, gameState.player.cls);
+				if (entry) {
+					const step = await craftStep(this.game, {
+						keep: entry.keep,
+						base: entry.base,
+						shouldStop: () => this.latched,
+					});
+					if (this.latched) return;
+					if (step.kind === "diverged") {
+						const key = `${entry.id}:${step.wave}`;
+						if (this.lastCraftDiverged !== key) {
+							this.lastCraftDiverged = key;
+							this.audit.record({
+								at: this.now(),
+								action: "craft:diverged",
+								result: `wave ${step.wave}: stopped untouched`,
+							});
+						}
+					} else if (step.kind === "pick") {
+						this.lastCraftDiverged = null;
+						const result = await craftAct(this.game, { kind: "pick", card: step.card });
+						this.audit.record({
+							at: this.now(),
+							action: "game-api:pickCraft",
+							result: result.ok ? "ok" : (result.error ?? "refused"),
+						});
+						if (result.ok) return;
+					}
+				}
 			}
 
 			if (!settings.toggles.advance) return;

@@ -11,6 +11,7 @@ import Electrobun, {
 } from "electrobun/main";
 
 import { guard } from "../shared/actions";
+import { keepSuggestions, type CraftData } from "../shared/craftplan";
 import { FootprintTable } from "../shared/footprints";
 import type {
 	ActionRequest,
@@ -24,6 +25,14 @@ import type { QueueCard, Snapshot } from "../shared/viewmodel";
 import { AuditLog } from "./audit";
 import { CDP } from "./cdp";
 import { loadFixtures, type Fixtures } from "./fixtures";
+import {
+	craftAct,
+	craftBases,
+	craftCollect,
+	craftStart,
+	craftView,
+	setCraftData,
+} from "./craft";
 import { forge, forgeItems, forgeState, forgeTarget, type ForgeAct } from "./forge";
 import { Game } from "./game";
 import {
@@ -66,6 +75,7 @@ try {
 	console.warn("fixtures unavailable:", error);
 }
 const footprints = new FootprintTable(fixtures?.footprints ?? null);
+setCraftData((fixtures?.craftdata as CraftData | undefined) ?? null);
 
 // Shell state. The attached game and watcher feed these fields; without a
 // game the shell renders the detached state.
@@ -138,6 +148,7 @@ async function attach(): Promise<void> {
 		game: attached,
 		settings,
 		audit,
+		notify,
 		onLevelUp: (cards) => {
 			state.queue = [
 				...state.queue.filter((card) => card.kind !== "levelup"),
@@ -276,11 +287,17 @@ async function dispatch(action: ActionRequest): Promise<ActionResult> {
 			return ok(await pressPortal(linked, portal.x, portal.y));
 		}
 		case "game-api:startCraft":
+			return ok(await craftStart(needGame()));
 		case "game-api:craftCollect":
+			return ok(await craftCollect(needGame()));
+		case "game-api:pickCraft":
+			return ok(await craftAct(needGame(), { kind: "pick", card: arg<number>(action, "card") }));
 		case "game-api:pressCraftReroll":
+			return ok(await craftAct(needGame(), { kind: "reroll" }));
 		case "game-api:pressCraftRaise":
+			return ok(await craftAct(needGame(), { kind: "raise", card: arg<number>(action, "card") }));
 		case "game-api:pressCraftLeave":
-			return fail("craft panel is not wired yet");
+			return ok(await craftAct(needGame(), { kind: "leave" }));
 		default:
 			return fail(`no handler for ${action.kind}:${action.name}`);
 	}
@@ -416,6 +433,22 @@ const rpc = BrowserView.defineRPC<ShellRPC>({
 			inventorySort: ({ container }) => sortInventory(container),
 			inventoryUndo: () => undoInventory(),
 			itemLines: ({ id }) => (game ? itemLines(game, id) : null),
+			craftRead: () => (game ? craftView(game, settings.get().craftQueue) : null),
+			craftAct: ({ step }) =>
+				game ? craftAct(game, step) : { ok: false, error: "not attached to the game" },
+			craftQueueSet: ({ queue }) => {
+				settings.update({ craftQueue: queue });
+				pushSnapshot();
+				return ok();
+			},
+			craftStart: () => (game ? craftStart(game) : { ok: false, error: "not attached to the game" }),
+			craftCollect: () =>
+				game
+					? craftCollect(game)
+					: { ok: false, error: "not attached to the game", item: null },
+			craftSuggestions: ({ cls, base }) =>
+				fixtures ? keepSuggestions(fixtures.craftdata as CraftData, cls, base) : [],
+			craftBases: ({ cls }) => craftBases(cls),
 		},
 		messages: {},
 	},

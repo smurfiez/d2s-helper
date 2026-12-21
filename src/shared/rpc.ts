@@ -1,3 +1,9 @@
+import type {
+	CraftActionStep,
+	CraftActionResult,
+	CraftQueueEntryView,
+	CraftView,
+} from "../bun/craft";
 import type { InventorySnapshot, SortOutcome } from "../bun/inventory";
 import type { AdvancePolicy, Settings, Toggle } from "../bun/settings";
 import type { GameAction } from "./actions";
@@ -41,6 +47,23 @@ export type ShellRPC = {
 			inventorySort: { params: { container: string }; response: SortOutcome | null };
 			inventoryUndo: { params: undefined; response: SortOutcome | null };
 			itemLines: { params: { id: string }; response: ItemLines | null };
+			/** The Craft card's live view (queue entry, seed, offer, plan). */
+			craftRead: { params: undefined; response: CraftView | null };
+			/** One craft action: pick, reroll, raise or leave. */
+			craftAct: { params: { step: CraftActionStep }; response: CraftActionResult };
+			/** Save the target queue (add, remove, reorder). */
+			craftQueueSet: { params: { queue: CraftQueueEntryView[] }; response: ActionResult };
+			/** Start a craft run from camp. */
+			craftStart: { params: undefined; response: CraftActionResult };
+			/** Collect a won craft's item. */
+			craftCollect: {
+				params: undefined;
+				response: { ok: boolean; error: string | null; item: string | null };
+			};
+			/** Candidate keep lines for a class/base. */
+			craftSuggestions: { params: { cls: string; base: string | null }; response: string[] };
+			/** The class's craftable bases. */
+			craftBases: { params: { cls: string }; response: string[] };
 		};
 		messages: Record<string, never>;
 	};
