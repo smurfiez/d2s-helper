@@ -12,12 +12,21 @@
         <span class="mono" id="state">not attached</span>
         <span class="grow"></span>
         <span class="mono dim" id="build">fixtures -</span>
+        <button id="pin" class="rail-btn" type="button" title="Always on top" aria-pressed="false">pin</button>
+        <button id="compact" class="rail-btn" type="button" title="Compact mode" aria-pressed="true">expand</button>
     </header>
-    <main id="queue">
+    <main id="queue" aria-live="polite">
         <p class="empty">Nothing needs you.</p>
     </main>
+    <nav class="dock" id="dock" aria-label="Game actions">
+        <button type="button" data-kind="game-api" data-name="forge">Forge</button>
+        <button type="button" data-kind="game-api" data-name="startCraft">Craft</button>
+        <button type="button" data-kind="game-api" data-name="startSiege">Siege</button>
+        <button type="button" data-kind="game-api" data-name="inventoryAct">Inv</button>
+        <button type="button" data-kind="game-api" data-name="goHome">Town</button>
+    </nav>
     <footer class="latch">
-        <button id="stop" class="stop" type="button" disabled>■ Stop everything</button>
+        <button id="stop" class="stop" type="button" aria-pressed="false">■ Stop everything</button>
     </footer>
 </body>
 </html>

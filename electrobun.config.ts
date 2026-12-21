@@ -19,6 +19,16 @@ export default {
 		copy: {
 			"src/mainview/index.html": "views/mainview/index.html",
 			"src/mainview/index.css": "views/mainview/index.css",
+			"src/mainview/fonts/IBMPlexSansCondensed-Regular.woff2":
+				"views/mainview/fonts/IBMPlexSansCondensed-Regular.woff2",
+			"src/mainview/fonts/IBMPlexSansCondensed-SemiBold.woff2":
+				"views/mainview/fonts/IBMPlexSansCondensed-SemiBold.woff2",
+			"src/mainview/fonts/IBMPlexMono-Regular.woff2":
+				"views/mainview/fonts/IBMPlexMono-Regular.woff2",
+			"src/mainview/fonts/IBMPlexMono-Medium.woff2":
+				"views/mainview/fonts/IBMPlexMono-Medium.woff2",
+			"src/mainview/fonts/OFL.txt": "views/mainview/fonts/OFL.txt",
+			"src/mainview/assets/tray.png": "views/assets/tray.png",
 		},
 		mac: {
 			bundleCEF: false,
