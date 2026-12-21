@@ -97,7 +97,12 @@ export async function pickBoon(game: Game, choice: BoonChoice): Promise<{ ok: bo
 	const card = cards[0];
 	const button = choice === "pick" ? card : found[choice];
 	if (!button || button.disabled || button.count === 0) return { ok: false };
+	if (choice === "banish") {
+		// The banish button enters the mode; pressing it again would leave it.
+		if (!found.banishing) await game.press(button.x, button.y);
+		if (card) await game.press(card.x, card.y);
+		return { ok: true };
+	}
 	await game.press(button.x, button.y);
-	if (choice === "banish" && card) await game.press(card.x, card.y);
 	return { ok: true };
 }

@@ -131,6 +131,12 @@ test("pickBoon presses the card or the chooser button", async () => {
 	]);
 });
 
+test("pickBoon does not re-press banish while a banish is in progress", async () => {
+	const f = fake(replies({ ...CHOOSER, banishing: true }));
+	await expect(pickBoon(await connect(f), "banish")).resolves.toEqual({ ok: true });
+	expect(presses(f).map((m) => ({ x: m.params.x, y: m.params.y }))).toEqual([{ x: 100, y: 40 }]);
+});
+
 test("pickBoon refuses when the chooser is closed", async () => {
 	const f = fake(replies({ attached: true, open: false, cards: [] }));
 	await expect(pickBoon(await connect(f), "pick")).resolves.toEqual({ ok: false });
