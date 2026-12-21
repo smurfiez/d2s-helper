@@ -43,7 +43,9 @@ export function startFakeCDP(script: FakeCDPScript): FakeCDP {
 	});
 
 	return {
-		port: server.port,
+		// Bun types `Server.port` as possibly undefined (unix sockets); this
+		// server always listens on TCP, so the fallback is never taken.
+		port: server.port ?? 0,
 		sent,
 		close() {
 			if (stopped) return;
