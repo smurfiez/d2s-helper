@@ -34,6 +34,7 @@ export function renderTownCard(
 	root.dataset["kind"] = "town";
 	root.append(el("h2", undefined, "Town"));
 	const body = el("div", "card-body");
+	root.append(body);
 
 	const travel = el("div", "row");
 	travel.append(
