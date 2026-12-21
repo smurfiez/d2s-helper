@@ -72,3 +72,25 @@ apply request during an action is vetoed and retried when the watcher is idle.
   chain and falls back to the full bundle on a 404.
 - Never rebuild a version just to regenerate metadata: rebuilds can change the
   build hash. If an upload is incomplete, upload the exact missing files.
+
+## Manual smoke checklist
+
+Run once per release, on **both** macOS and Windows, against a real game
+install:
+
+- [ ] **Launch with the CDP profile** - start the helper; the game comes up
+      with `--remote-debugging-port` and `D2S_USER_DATA` pointing at the CDP
+      profile, not at the game's own data folders.
+- [ ] **Auto-attach** - with the game running, the pill turns green and shows `act·tier` without pressing anything.
+- [ ] **Press a portal** - on a cleared tier, press one portal from the queue;
+      the hero enters that portal, never a different exit.
+- [ ] **Forge one temper** - open Forge, pick a temper, confirm the two-step
+      prompt, and check the item changed in game.
+- [ ] **Sort the backpack** - Inv → sort; items repack, then undo restores
+      them.
+- [ ] **Stop latch** - press *Stop everything*: no action dispatches and no
+      animation plays; release and actions work again.
+- [ ] **Restart game** - restart from the helper; the game relaunches on the
+      same profile and the helper reattaches.
+- [ ] **Update check** - tray → *Check for updates*; with the previous release
+      installed it offers the new version and applies it while idle.

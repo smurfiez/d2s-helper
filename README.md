@@ -1,46 +1,54 @@
 # d2s-helper
 
-A lightweight companion helper for D2 Survivors. It handles everything around
-the fight and nothing in it: crafting and forging, portal choice, siege,
-level-up picks, town actions and inventory sorting. It never moves your hero.
+A companion helper for **D2 Survivors** on macOS and Windows. It handles everything around the fight - crafting, forging, portals, siege, level-up picks, town chores and inventory sorting - and nothing in it. It never moves your hero.
 
-The helper attaches to the game over its Chrome DevTools Protocol port and
-drives the game's own frontend - real mouse presses on menus and portals, and
-the same `__d2game` methods the game's UI calls. It is a watcher with buttons,
-not a bot: you stay in control of every action.
+It attaches to the game over its debugging port and drives the game's own interface: real mouse presses on menus and portals, and the same methods the game's UI calls. It's a watcher with buttons, not a bot - you stay in control of every action.
 
 | Compact | Expanded |
 | --- | --- |
 | <img src="docs/screenshots/compact.png" width="320" alt="Compact mode: cards without prose"> | <img src="docs/screenshots/expanded.png" width="320" alt="Expanded mode: cards with descriptions and the audit ticker"> |
 
-## The no-cheats contract
+## What it does
 
-This is the line the app does not cross, and every action is built around it:
+- **Craft** - forecast a craft before you commit, plan a queue, and choose among the offers.
+- **Forge** - temper items; raising a temper takes a two-step confirm.
+- **Portals** - queue the portal you want; the helper presses exactly that exit, never a different one.
+- **Siege** - start and manage sieges.
+- **Level-ups** - pick your level-up choices and boons.
+- **Town** - hellforge, clean and save & exit, each behind a confirm.
+- **Inventory** - sort your inventory by act; undo restores the previous order.
 
-- **No movement, ever.** Zero `Input.dispatchKeyEvent` calls with WASD or arrow
-  keys. Only mouse presses on menus/portals and `__d2game` method calls.
-- **No cheats.** It never writes game state, edits saves, or patches memory.
-  `state.saveMove` is permanently refused (the d2 bot has it; this app must
-  not).
-- **One gate for every action.** Every game action passes `guard()` from
-  `src/shared/actions.ts`.
-- **Verified exits.** `clickExit` confirms only when `exit_armed()` equals the
-  requested index, and index 0 (home) only with an explicit `explicitHome`
-  option. On mismatch it disarms and returns `wrong_exit_armed` - never a
-  blind second press.
-- **Two-step confirm** for `hellforge`, `clean`, `saveAndExit` and craft
-  `raise`.
-- **Stop latch.** When latched, no game action may be dispatched and no
-  animation plays in the UI.
+## Install
 
-## Requirements
+Download the latest release for macOS or Windows from [GitHub Releases](https://github.com/smurfiez/d2s-helper/releases) and run it. The app updates itself - use *Check for updates* from the tray menu.
 
-- [Bun](https://bun.sh)
-- [Hutch](https://electrobun.dev/electrobun/guides/hutch/) (Electrobun's build
-  CLI) on `PATH`
-- D2 Survivors, installed with a CDP-capable build
+You'll need D2 Survivors installed. The helper launches the game for you.
 
-## Commands
+## First run
+
+The helper connects to the game by itself when it is running (debug port 9333 by default); when it is not, the Launch game button starts it. The game always runs with a remote-debugging port and a CDP profile kept outside its install folders - your normal game data is never touched.
+
+Settings live in `settings.json` in the app's user-data folder and can be changed from the app:
+
+| Setting | macOS | Windows |
+| --- | --- | --- |
+| Game path | `/Applications/D2 Survivors.app` | point it at `D2 Survivors.exe` |
+| CDP profile | `~/Library/Application Support/D2 Survivors CDP` | `%APPDATA%\d2-lite\game-profile` |
+| CDP port | `9333` | `9333` |
+
+On Windows, set the game path to the installed executable. A profile inside the game's install folder is refused in favour of the platform default, so the game never writes debug data into its own folders. If the helper can't find the game, check the game path first.
+
+## Safety
+
+Every action is built around a line the helper doesn't cross:
+
+- **It never moves your hero.** No movement input, ever - no WASD, no arrow keys. Only mouse presses on menus and portals, and calls to the game's own UI methods.
+- **It never cheats.** It never writes game state, edits your saves, or patches memory - save edits are permanently refused.
+- **Exits are verified.** It confirms an exit only when the game reports the requested one armed - never a blind second press.
+- **Destructive actions confirm twice** - hellforge, clean, save & exit, and raising a temper.
+- **Stop everything.** One latch blocks every action and animation until you release it.
+
+## Development
 
 ```sh
 bun install      # resolve dependencies
@@ -49,58 +57,6 @@ hutch run dev    # build, launch and watch
 hutch run build  # release build (artifacts/ + build/)
 ```
 
-## Setup
+Requires [Bun](https://bun.sh) and [Hutch](https://electrobun.dev/electrobun/guides/hutch/) on your PATH.
 
-The helper always launches the game itself, with
-`--remote-debugging-port=<port>` and `D2S_USER_DATA` pointing at a CDP profile
-outside the game's own install folders. Settings live in `settings.json` in the
-app's user-data folder and can be changed from the app.
-
-Defaults:
-
-| Setting | macOS | Windows |
-| --- | --- | --- |
-| Game path | `/Applications/D2 Survivors.app` | set it to `D2 Survivors.exe` |
-| CDP profile | `~/Library/Application Support/D2 Survivors CDP` | `%APPDATA%\d2-lite\game-profile` |
-| CDP port | `9333` | `9333` |
-
-On Windows, set the game path to the installed executable. A configured profile
-inside the game's install folder is refused in favour of the platform default,
-so the game never writes its debug profile into its own data folders.
-
-## Fixtures
-
-`fixtures/` holds data and conformance vectors exported from the d2 mechanics
-repo (with `fixtures/build-stamp.json` recording the game build). The
-TypeScript ports of the game math - RNG streams, craft offers, inventory
-packing - are tested against them, and they are the only source of game
-formulas in this project. To refresh them after a game update, follow
-[docs/UPDATING-FIXTURES.md](docs/UPDATING-FIXTURES.md).
-
-## Platforms
-
-macOS and Windows. Release packaging details are in
-[docs/RELEASING.md](docs/RELEASING.md). App icons live in `assets/`
-(`icon.iconset` for macOS, `icon.ico` for Windows, `tray.png` for the tray).
-
-## Manual smoke checklist
-
-Run once per release, on **both** macOS and Windows, against a real game
-install:
-
-- [ ] **Launch with the CDP profile** - start the helper; the game comes up
-      with `--remote-debugging-port` and `D2S_USER_DATA` pointing at the CDP
-      profile, not at the game's own data folders.
-- [ ] **Attach** - the rail lamp turns green and shows `act·tier`.
-- [ ] **Press a portal** - on a cleared tier, press one portal from the queue;
-      the hero enters that portal, never a different exit.
-- [ ] **Forge one temper** - open Forge, pick a temper, confirm the two-step
-      prompt, and check the item changed in game.
-- [ ] **Sort the backpack** - Inv → sort; items repack, then undo restores
-      them.
-- [ ] **Stop latch** - press *Stop everything*: no action dispatches and no
-      animation plays; release and actions work again.
-- [ ] **Restart game** - restart from the helper; the game relaunches on the
-      same profile and the helper reattaches.
-- [ ] **Update check** - tray → *Check for updates*; with the previous release
-      installed it offers the new version and applies it while idle.
+`fixtures/` holds data and conformance vectors exported from the d2 mechanics repo, and the TypeScript ports of the game math are tested against them. Refresh them with [docs/UPDATING-FIXTURES.md](docs/UPDATING-FIXTURES.md); packaging and releases are covered in [docs/RELEASING.md](docs/RELEASING.md).
