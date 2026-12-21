@@ -32,6 +32,7 @@ const ALLOWED = [
 	"game-api:pickBoon",
 	"game-api:pickLevelUp",
 	"game-api:goHome",
+	"game-api:saveAndExit",
 	"game-api:inventoryAct",
 	"read:state",
 	"read:advance",

@@ -1,3 +1,4 @@
+import type { InventorySnapshot, SortOutcome } from "../bun/inventory";
 import type { AdvancePolicy, Settings, Toggle } from "../bun/settings";
 import type { GameAction } from "./actions";
 import type { Snapshot } from "./viewmodel";
@@ -21,14 +22,25 @@ export type ToggleRequest = {
 
 export type StopRequest = { stopped: boolean };
 
+/** One item's tooltip, straight from the game's renderer. */
+export type ItemLines = { name: string; lines: string[] };
+
 export type ShellRPC = {
 	bun: {
 		requests: {
 			getSnapshot: { params: undefined; response: Snapshot };
+			/** Attach to the running game (the Forge card's Attach button). */
+			attachGame: { params: undefined; response: ActionResult };
 			runAction: { params: ActionRequest; response: ActionResult };
 			setToggle: { params: ToggleRequest; response: ActionResult };
 			setAdvancePolicy: { params: { policy: AdvancePolicy }; response: ActionResult };
 			setStopped: { params: StopRequest; response: ActionResult };
+			/** The hero's containers, null when not attached. */
+			inventoryRead: { params: undefined; response: InventorySnapshot | null };
+			/** Sort one container; keeps the returned undo for inventoryUndo. */
+			inventorySort: { params: { container: string }; response: SortOutcome | null };
+			inventoryUndo: { params: undefined; response: SortOutcome | null };
+			itemLines: { params: { id: string }; response: ItemLines | null };
 		};
 		messages: Record<string, never>;
 	};

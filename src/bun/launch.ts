@@ -11,7 +11,9 @@ import { posix as posixPath, win32 as winPath } from "node:path";
 
 import { acquireD2Game } from "./attach";
 import { CDP } from "./cdp";
+import { Game } from "./game";
 import type { Settings, SettingsStore } from "./settings";
+import { driveToCamp } from "./town";
 
 export type SpawnFn = (argv: string[], env: Record<string, string>) => { pid: number };
 export type KillFn = (pattern: string) => Promise<void>;
@@ -23,8 +25,12 @@ export type LaunchResult = {
 	stage: "spawn" | "port" | "attach" | "camp" | "done";
 };
 
-/** Attach to `__d2game` on the game's CDP port. Injected in tests. */
-export type AttachFn = (port: number) => Promise<void>;
+/**
+ * Attach to `__d2game` on the game's CDP port, then drive the game's own
+ * frontend menu to camp. Injected in tests; the default returns the camp/done
+ * stage, while a test stub may return nothing (reported as stage "attach").
+ */
+export type AttachFn = (port: number) => Promise<LaunchResult | void>;
 
 export type LauncherOptions = {
 	settings: SettingsStore;
@@ -124,12 +130,16 @@ function message(err: unknown): string {
 	return err instanceof Error ? err.message : String(err);
 }
 
-// The real attach: connect over CDP and acquire the game handle. The handle
-// stays on the page, so the connection is closed once it is set.
-async function attachGame(port: number): Promise<void> {
+// The real attach: connect over CDP, acquire the game handle, then drive the
+// game's own menu to camp. The handle stays on the page, so the connection is
+// closed once the work is done.
+async function attachGame(port: number): Promise<LaunchResult> {
 	const cdp = await CDP.connect(port);
 	try {
 		await acquireD2Game(cdp);
+		const camp = await driveToCamp(new Game(cdp));
+		if (!camp.ok) return { ok: false, stage: "camp", error: camp.reason ?? "camp_refused" };
+		return { ok: true, stage: "done" };
 	} finally {
 		cdp.close();
 	}
@@ -210,13 +220,12 @@ export class Launcher {
 
 	private async attachGame(port: number): Promise<LaunchResult> {
 		try {
-			await this.attach(port);
+			const outcome = await this.attach(port);
+			if (outcome) return outcome;
+			return { ok: true, stage: "attach" };
 		} catch (err) {
 			return { ok: false, stage: "attach", error: message(err) };
 		}
-		// TODO(Task 15): driveToCamp - the enter_online_camp subset of the game's
-		// own menu presses (bot/cdp.py). Until then a successful launch ends here.
-		return { ok: true, stage: "attach" };
 	}
 
 	/** Spawn the game and wait until its CDP port answers. No attach. */

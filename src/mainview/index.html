@@ -10,6 +10,7 @@
     <header class="rail">
         <span class="lamp off" id="lamp"></span>
         <span class="mono" id="state">not attached</span>
+        <span class="chip mono" id="update" hidden></span>
         <span class="grow"></span>
         <span class="mono dim" id="build">fixtures -</span>
         <button id="pin" class="rail-btn" type="button" title="Always on top" aria-pressed="false">pin</button>
@@ -18,16 +19,18 @@
     <main id="queue" aria-live="polite">
         <p class="empty">Nothing needs you.</p>
     </main>
+    <section id="panel" class="panel" aria-label="Tool card" hidden></section>
     <nav class="gates" id="gates" aria-label="Advance policy">
         <button type="button" data-policy="next" aria-pressed="true">Next tier</button>
         <button type="button" data-policy="repeat" aria-pressed="false">Same tier</button>
     </nav>
+    <div id="town" class="town-slot" hidden></div>
     <nav class="dock" id="dock" aria-label="Game actions">
-        <button type="button" data-kind="game-api" data-name="forge">Forge</button>
+        <button type="button" data-panel="forge">Forge</button>
         <button type="button" data-kind="game-api" data-name="startCraft">Craft</button>
         <button type="button" data-kind="game-api" data-name="startSiege">Siege</button>
-        <button type="button" data-kind="game-api" data-name="inventoryAct">Inv</button>
-        <button type="button" data-kind="game-api" data-name="goHome">Town</button>
+        <button type="button" data-panel="inventory">Inv</button>
+        <button type="button" data-panel="town">Town</button>
     </nav>
     <footer class="latch">
         <button id="stop" class="stop" type="button" aria-pressed="false">■ Stop everything</button>

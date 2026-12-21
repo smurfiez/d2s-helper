@@ -14,6 +14,11 @@ import {
 	type QueueCard,
 	type Snapshot,
 } from "../shared/viewmodel";
+import { createForgeCard } from "./cards/forge";
+import { mountInventoryCard } from "./cards/inventory";
+import { renderLevelUpCard } from "./cards/levelup";
+import { renderSiegeBoonCard, renderSiegeDoorCard } from "./cards/siege";
+import { renderTownCard } from "./cards/town";
 
 const byId = <T extends HTMLElement>(id: string): T => {
 	const node = document.getElementById(id);
@@ -24,7 +29,10 @@ const byId = <T extends HTMLElement>(id: string): T => {
 const lamp = byId<HTMLSpanElement>("lamp");
 const stateText = byId<HTMLSpanElement>("state");
 const buildText = byId<HTMLSpanElement>("build");
+const updateChip = byId<HTMLSpanElement>("update");
 const queueEl = byId<HTMLElement>("queue");
+const panelEl = byId<HTMLElement>("panel");
+const townEl = byId<HTMLElement>("town");
 const dock = byId<HTMLElement>("dock");
 const stopBtn = byId<HTMLButtonElement>("stop");
 const pinBtn = byId<HTMLButtonElement>("pin");
@@ -58,6 +66,11 @@ function el<K extends keyof HTMLElementTagNameMap>(
 	return node;
 }
 
+function unwrap<T>(result: ActionResult): T {
+	if (!result.ok) throw new Error(result.error);
+	return result.result as T;
+}
+
 function lampClass(snapshot: Snapshot): string {
 	if (snapshot.stopped) return "stop";
 	if (!snapshot.attached) return "off";
@@ -74,11 +87,18 @@ function render(snapshot: Snapshot): void {
 	stopBtn.setAttribute("aria-pressed", String(stopped));
 	stopBtn.title = stopped ? "Release the stop latch" : "Latch the watcher";
 	pinBtn.setAttribute("aria-pressed", String(snapshot.settings.alwaysOnTop));
-	for (const button of gates.querySelectorAll<HTMLButtonElement>("button[data-policy]")) {
+	gates.querySelectorAll<HTMLButtonElement>("button[data-policy]").forEach((button) => {
 		button.setAttribute(
 			"aria-pressed",
 			String(button.dataset["policy"] === snapshot.settings.advancePolicy),
 		);
+	});
+	if (snapshot.update?.available) {
+		updateChip.hidden = false;
+		updateChip.textContent = snapshot.update.version ? `↑ ${snapshot.update.version}` : "↑ update";
+		updateChip.title = "An update is available";
+	} else {
+		updateChip.hidden = true;
 	}
 	stateText.textContent = formatState(snapshot);
 	buildText.textContent = snapshot.stampMismatch
@@ -88,6 +108,8 @@ function render(snapshot: Snapshot): void {
 	renderQueue(snapshot.queue);
 	renderLog(snapshot.log);
 }
+
+// -- queue ------------------------------------------------------------------
 
 function entry(
 	index: number | null,
@@ -135,41 +157,12 @@ function card(kind: string, title: string): { root: HTMLElement; body: HTMLEleme
 
 function renderCard(data: QueueCard): HTMLElement {
 	switch (data.kind) {
-		case "levelup": {
-			const { root, body } = card("levelup", "Level up");
-			for (const pick of data.cards) {
-				body.append(
-					entry(pick.index, pick.name, pick.text, {
-						label: "Pick",
-						run: () => {
-							void act({
-								kind: "game-api",
-								name: "pickLevelUp",
-								args: { index: pick.index },
-							});
-						},
-					}),
-				);
-			}
-			return root;
-		}
-		case "siege-door": {
-			const { root, body } = card("siege-door", "Siege door");
-			for (const door of data.doors) {
-				body.append(
-					entry(door.index, door.flag === "cow" ? "Cow door" : "Thief door", ""),
-				);
-			}
-			return root;
-		}
-		case "siege-boon": {
-			const { root, body } = card("siege-boon", "Siege boon");
-			for (const boonCard of data.cards) {
-				const { name, text } = summary(boonCard);
-				body.append(entry(null, name, text));
-			}
-			return root;
-		}
+		case "levelup":
+			return renderLevelUpCard(data.cards, (action) => void act(action));
+		case "siege-door":
+			return renderSiegeDoorCard(data.doors, { act: (action) => void act(action) });
+		case "siege-boon":
+			return renderSiegeBoonCard(data.cards, { act: (action) => void act(action) });
 		case "craft-offer": {
 			const { root, body } = card("craft-offer", "Craft offer");
 			for (const offer of data.cards) {
@@ -224,6 +217,84 @@ function renderLog(log: Snapshot["log"]): void {
 	queueEl.append(list);
 }
 
+// -- cards ------------------------------------------------------------------
+
+const forgeCard = createForgeCard({
+	items: async () =>
+		unwrap(await rpc.request.runAction({ kind: "read", name: "forgeItems" })),
+	state: async (id) =>
+		unwrap(
+			await rpc.request.runAction({ kind: "read", name: "forgeState", args: { id } }),
+		),
+	act: async (id, act) =>
+		unwrap(
+			await rpc.request.runAction({ kind: "game-api", name: "forge", args: { id, act } }),
+		),
+	target: async (id, keep) =>
+		unwrap(
+			await rpc.request.runAction({ kind: "game-api", name: "forge", args: { id, keep } }),
+		),
+	stopped: () => stopped,
+	attached: () => current?.attached ?? false,
+	attach: async () => {
+		const result = await rpc.request.attachGame();
+		if (!result.ok) throw new Error(result.error);
+		await refresh();
+	},
+});
+
+const inventoryHolder = el("div");
+const inventoryCard = mountInventoryCard(inventoryHolder, {
+	read: async () => rpc.request.inventoryRead().catch(() => null),
+	sort: async (container) => rpc.request.inventorySort({ container }).catch(() => null),
+	undo: async () => rpc.request.inventoryUndo().catch(() => null),
+	itemLines: async (id) => rpc.request.itemLines({ id }).catch(() => null),
+	stopped: () => stopped,
+});
+
+const townCard = renderTownCard((action) => void act(action));
+
+let panelView: "forge" | "inventory" | null = null;
+
+function closePanel(): void {
+	if (panelView === "forge") forgeCard.close();
+	panelEl.hidden = true;
+	panelEl.replaceChildren();
+	document.body.classList.remove("panel-open");
+	panelView = null;
+}
+
+function openPanel(view: "forge" | "inventory"): void {
+	if (panelView === view) {
+		closePanel();
+		return;
+	}
+	if (panelView === "forge") forgeCard.close();
+	panelEl.replaceChildren();
+	panelView = view;
+	if (view === "forge") {
+		forgeCard.open();
+		panelEl.append(forgeCard.root);
+	} else {
+		panelEl.append(inventoryCard.root);
+		void inventoryCard.refresh();
+	}
+	panelEl.hidden = false;
+	document.body.classList.add("panel-open");
+}
+
+function toggleTown(): void {
+	if (townEl.hidden) {
+		townEl.replaceChildren(townCard);
+		townEl.hidden = false;
+	} else {
+		townEl.replaceChildren();
+		townEl.hidden = true;
+	}
+}
+
+// -- dispatch ---------------------------------------------------------------
+
 let flashTimer: ReturnType<typeof setTimeout> | undefined;
 
 function flash(message: string): void {
@@ -269,6 +340,8 @@ async function setAdvancePolicy(policy: AdvancePolicy): Promise<void> {
 	if (!result.ok) flash(result.error);
 }
 
+// -- controls ---------------------------------------------------------------
+
 function paintCompact(): void {
 	document.body.classList.toggle("compact", compact);
 	compactBtn.textContent = compact ? "expand" : "compact";
@@ -313,6 +386,16 @@ dock
 			});
 		});
 	});
+
+dock.querySelectorAll<HTMLButtonElement>("button[data-panel]").forEach((button) => {
+	button.addEventListener("click", () => {
+		const view = button.dataset["panel"];
+		if (view === "town") toggleTown();
+		else if (view === "forge" || view === "inventory") openPanel(view);
+	});
+});
+
+// -- snapshot polling -------------------------------------------------------
 
 async function refresh(): Promise<void> {
 	const snapshot = await rpc.request.getSnapshot().catch(() => null);

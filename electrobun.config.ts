@@ -29,6 +29,7 @@ export default {
 				"views/mainview/fonts/IBMPlexMono-Medium.woff2",
 			"src/mainview/fonts/OFL.txt": "views/mainview/fonts/OFL.txt",
 			"src/mainview/assets/tray.png": "views/assets/tray.png",
+			"fixtures/*.json": "fixtures",
 		},
 		mac: {
 			bundleCEF: false,
@@ -39,5 +40,8 @@ export default {
 		win: {
 			bundleCEF: false,
 		},
+	},
+	release: {
+		baseUrl: "https://github.com/smurfiez/d2s-helper/releases/latest/download",
 	},
 } satisfies ElectrobunConfig;

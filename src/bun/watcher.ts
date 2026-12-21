@@ -1,6 +1,6 @@
 // The watcher: one pass reads the game and takes at most one menu action.
-// This task owns the advance branch (a cleared tier's exit row); the siege,
-// craft and level-up branches are added by later tasks.
+// Advance presses a cleared tier's exit row; siege keeps the game's auto-pick
+// pinned, takes a door when auto is on, and surfaces level-up choosers.
 //
 // Every game read and press goes through the existing guarded primitives
 // (Game.advance, clickExit), never through raw CDP. The stop latch wins over
@@ -9,7 +9,10 @@
 import type { AuditLog } from "./audit";
 import type { Game } from "./game";
 import { clickExit } from "./input";
+import { LevelUpNotifier, levelUpCards, type LevelUpCard } from "./levelup";
+import { chooseSiegeDoor, reassertAutoPick, siegeDoors, type SiegeDoorFlag } from "./siege";
 import type { AdvancePolicy, SettingsStore, Toggle } from "./settings";
+import { beginGameAction } from "./town";
 
 /**
  * After a press the game needs a moment to travel; pressing again too soon
@@ -36,6 +39,7 @@ export class Watcher {
 	private readonly settings: SettingsStore;
 	private readonly audit: AuditLog;
 	private readonly now: () => number;
+	private readonly onLevelUp?: (cards: LevelUpCard[]) => void;
 
 	/** When the last press was sent; the exit guard counts from here. */
 	private lastPressAt: number;
@@ -45,17 +49,23 @@ export class Watcher {
 	private timer: ReturnType<typeof setInterval> | undefined;
 	/** A pass is in flight; the interval must not start a second one. */
 	private busy = false;
+	/** Level-up choosers already surfaced, and the last siege door taken. */
+	private readonly notifier = new LevelUpNotifier();
+	private levelUpSeen = false;
+	private lastDoor: SiegeDoorFlag | undefined;
 
 	constructor(deps: {
 		game: Game;
 		settings: SettingsStore;
 		audit: AuditLog;
 		now?: () => number;
+		onLevelUp?: (cards: LevelUpCard[]) => void;
 	}) {
 		this.game = deps.game;
 		this.settings = deps.settings;
 		this.audit = deps.audit;
 		this.now = deps.now ?? Date.now;
+		this.onLevelUp = deps.onLevelUp;
 		// A fresh watcher waits out one guard window before its first press,
 		// so attaching mid-transition never presses into a moving screen.
 		this.lastPressAt = this.now();
@@ -87,6 +97,11 @@ export class Watcher {
 		return this.latched;
 	}
 
+	/** A pass is running; the quit veto refuses a quit while it is. */
+	get inFlight(): boolean {
+		return this.busy;
+	}
+
 	/** Why the watcher latched, if the caller gave a reason. */
 	get stopReason(): string | null {
 		return this.reason;
@@ -101,13 +116,58 @@ export class Watcher {
 	async tick(): Promise<void> {
 		if (this.latched || this.busy) return;
 		this.busy = true;
+		// One game action at a time: Save & Exit refuses while this holds.
+		const release = beginGameAction();
 		try {
 			const settings = this.settings.get();
+
+			const gameState = await this.game.state();
+			if (this.latched) return;
+			// The game flips auto-pick off on the first chooser of a run; pin it.
+			await reassertAutoPick(
+				this.game,
+				settings.toggles.siegeAuto,
+				gameState.autoPick === true,
+			);
+			if (this.latched) return;
+
+			// Surface level-up choosers; never pick for the player.
+			const cards = await levelUpCards(this.game);
+			if (this.latched) return;
+			if (this.notifier.observe(cards, (offered) => this.onLevelUp?.(offered))) {
+				this.levelUpSeen = true;
+			} else if (cards.length === 0 && this.levelUpSeen) {
+				this.levelUpSeen = false;
+				this.onLevelUp?.([]);
+			}
+
 			if (!settings.toggles.advance) return;
 			if (this.now() - this.lastPressAt < EXIT_GUARD_MS) return;
 
 			const advance = await this.game.advance();
-			if (this.latched || !advance.clearing) return;
+			if (this.latched) return;
+
+			if (advance.siege && settings.toggles.siegeAuto) {
+				const doors = await siegeDoors(this.game);
+				const index = chooseSiegeDoor(
+					doors,
+					settings.siegePrefs.doors,
+					this.lastDoor,
+				);
+				const portal =
+					index === null
+						? undefined
+						: advance.exits.portals.find((entry) => entry.index === index);
+				if (index !== null && portal) {
+					this.lastDoor = doors.find((entry) => entry.index === index)?.flag;
+					this.lastPressAt = this.now();
+					const result = await clickExit(this.game, portal.x, portal.y, index);
+					this.audit.record({ at: this.now(), action: "input:clickExit", result });
+					return;
+				}
+			}
+
+			if (!advance.clearing) return;
 
 			const index = portalIndexFor(advance.exits.ways, settings.advancePolicy);
 			if (index === null) return;
@@ -118,6 +178,7 @@ export class Watcher {
 			const result = await clickExit(this.game, portal.x, portal.y, index);
 			this.audit.record({ at: this.now(), action: "input:clickExit", result });
 		} finally {
+			release();
 			this.busy = false;
 		}
 	}

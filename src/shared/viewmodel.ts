@@ -22,6 +22,8 @@ export type Snapshot = {
 	queue: QueueCard[];
 	log: AuditEntry[];
 	stopped: boolean;
+	/** The last update check, or null before one ran. */
+	update: { available: boolean; version?: string } | null;
 	settings: Settings;
 };
 
