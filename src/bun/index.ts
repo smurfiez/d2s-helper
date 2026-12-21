@@ -648,7 +648,9 @@ const mainWindow = new BrowserWindow({
 	rpc,
 });
 
-mainWindow.setAlwaysOnTop(settings.get().alwaysOnTop);
+// The pin is a per-session convenience: every launch starts unpinned.
+settings.update({ alwaysOnTop: false });
+mainWindow.setAlwaysOnTop(false);
 // A normal maximized window (not immersive fullscreen) so the game stays
 // reachable beside it.
 mainWindow.maximize();
