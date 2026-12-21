@@ -1,0 +1,15 @@
+{
+	"name": "d2s-helper",
+	"version": "0.1.0",
+	"description": "D2 Survivors companion helper - craft, forge, portal and siege controls that never move your hero",
+	"private": true,
+	"scripts": {
+		"dev": "hutch run dev",
+		"start": "hutch run start",
+		"build": "hutch run build",
+		"test": "bun test"
+	},
+	"devDependencies": {
+		"@types/bun": "latest"
+	}
+}

@@ -1,0 +1,104 @@
+:root {
+    --iron-0: #131210;
+    --iron-1: #1b1916;
+    --iron-2: #24211d;
+    --line: #332f29;
+    --bone: #e8e2d4;
+    --ash: #8f897b;
+    --lamp-ok: #7ca86b;
+    --lamp-wait: #d9a441;
+    --lamp-portal: #5b9ec9;
+    --lamp-boon: #9a7bc4;
+    --lamp-stop: #c4442e;
+    --cell: 28px;
+    --sans: "IBM Plex Sans Condensed", "Avenir Next Condensed", system-ui, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+
+* {
+    box-sizing: border-box;
+    border-radius: 0;
+}
+
+html,
+body {
+    height: 100%;
+}
+
+body {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--iron-0);
+    color: var(--bone);
+    font: 400 13px/1.35 var(--sans);
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+.mono {
+    font-family: var(--mono);
+    font-size: 11px;
+}
+
+.dim {
+    color: var(--ash);
+}
+
+.grow {
+    flex: 1;
+}
+
+.rail {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: var(--cell);
+    padding: 0 10px;
+    border-bottom: 1px solid var(--line);
+    background: var(--iron-1);
+}
+
+.lamp {
+    width: 8px;
+    height: 8px;
+    background: var(--ash);
+}
+
+.lamp.ok {
+    background: var(--lamp-ok);
+}
+
+.lamp.wait {
+    background: var(--lamp-wait);
+}
+
+#queue {
+    flex: 1;
+    padding: 10px;
+}
+
+.empty {
+    margin: 0;
+    color: var(--ash);
+}
+
+.latch {
+    padding: 8px 10px;
+    border-top: 1px solid var(--line);
+}
+
+.stop {
+    width: 100%;
+    min-height: var(--cell);
+    border: 1px solid var(--line);
+    background: var(--iron-1);
+    color: var(--ash);
+    font: 600 12px var(--sans);
+}
+
+.stop:not(:disabled) {
+    border-color: var(--lamp-stop);
+    color: var(--lamp-stop);
+    cursor: pointer;
+}

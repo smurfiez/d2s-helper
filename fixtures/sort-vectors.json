@@ -1,0 +1,177 @@
+{
+ "cases": [
+  {
+   "cls": "amazon",
+   "container": "inventory",
+   "expected": {
+    "blocked": [
+     "c"
+    ],
+    "commands": [
+     {
+      "cls": "amazon",
+      "from": {
+       "grid": "inventory",
+       "x": 3,
+       "y": 1
+      },
+      "item": "a",
+      "kind": "pickUp"
+     },
+     {
+      "cell": {
+       "x": 0,
+       "y": 0
+      },
+      "cls": "amazon",
+      "grid": "inventory",
+      "kind": "putDown"
+     },
+     {
+      "cls": "amazon",
+      "from": {
+       "grid": "inventory",
+       "x": 0,
+       "y": 3
+      },
+      "item": "b",
+      "kind": "pickUp"
+     },
+     {
+      "cell": {
+       "x": 0,
+       "y": 1
+      },
+      "cls": "amazon",
+      "grid": "inventory",
+      "kind": "putDown"
+     }
+    ]
+   },
+   "grid": [
+    10,
+    4
+   ],
+   "items": [
+    {
+     "id": "a",
+     "x": 3,
+     "y": 1
+    },
+    {
+     "id": "b",
+     "x": 0,
+     "y": 3
+    },
+    {
+     "id": "c",
+     "x": 5,
+     "y": 0
+    }
+   ],
+   "sizes": {
+    "a": [
+     1,
+     1
+    ],
+    "b": [
+     1,
+     2
+    ],
+    "c": [
+     2,
+     2
+    ]
+   },
+   "targets": {
+    "a": [
+     0,
+     0
+    ],
+    "b": [
+     0,
+     1
+    ],
+    "c": [
+     0,
+     3
+    ]
+   }
+  },
+  {
+   "cls": "amazon",
+   "container": "inventory",
+   "expected": {
+    "blocked": [
+     "a",
+     "b",
+     "c",
+     "d"
+    ],
+    "commands": []
+   },
+   "grid": [
+    4,
+    2
+   ],
+   "items": [
+    {
+     "id": "a",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "b",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "id": "c",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "id": "d",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "sizes": {
+    "a": [
+     1,
+     2
+    ],
+    "b": [
+     1,
+     2
+    ],
+    "c": [
+     1,
+     2
+    ],
+    "d": [
+     1,
+     2
+    ]
+   },
+   "targets": {
+    "a": [
+     3,
+     0
+    ],
+    "b": [
+     2,
+     0
+    ],
+    "c": [
+     1,
+     0
+    ],
+    "d": [
+     0,
+     0
+    ]
+   }
+  }
+ ]
+}

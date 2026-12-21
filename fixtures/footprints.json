@@ -1,0 +1,2025 @@
+{
+ "bases": {
+  "Aegis": [
+   2,
+   3
+  ],
+  "Aerin Shield": [
+   2,
+   4
+  ],
+  "Akaran Rondache": [
+   2,
+   2
+  ],
+  "Akaran Targe": [
+   2,
+   2
+  ],
+  "Alpha Helm": [
+   2,
+   2
+  ],
+  "Amulet": [
+   1,
+   1
+  ],
+  "Ancient Armor": [
+   2,
+   3
+  ],
+  "Ancient Axe": [
+   2,
+   3
+  ],
+  "Ancient Shield": [
+   2,
+   4
+  ],
+  "Ancient Sword": [
+   1,
+   3
+  ],
+  "Antlers": [
+   2,
+   2
+  ],
+  "Arbalest": [
+   2,
+   3
+  ],
+  "Archon Plate": [
+   2,
+   3
+  ],
+  "Archon Staff": [
+   2,
+   4
+  ],
+  "Armet": [
+   2,
+   2
+  ],
+  "Arrows": [
+   1,
+   3
+  ],
+  "Ashwood Bow": [
+   2,
+   4
+  ],
+  "Assault Helmet": [
+   2,
+   2
+  ],
+  "Ataghan": [
+   1,
+   3
+  ],
+  "Avenger Guard": [
+   2,
+   2
+  ],
+  "Axe": [
+   2,
+   3
+  ],
+  "Balanced Axe": [
+   2,
+   3
+  ],
+  "Balanced Knife": [
+   1,
+   2
+  ],
+  "Ballista": [
+   2,
+   4
+  ],
+  "Balrog Blade": [
+   1,
+   4
+  ],
+  "Balrog Skin": [
+   2,
+   3
+  ],
+  "Balrog Spear": [
+   1,
+   3
+  ],
+  "Barbed Club": [
+   1,
+   3
+  ],
+  "Barbed Shield": [
+   2,
+   3
+  ],
+  "Bardiche": [
+   2,
+   4
+  ],
+  "Basinet": [
+   2,
+   2
+  ],
+  "Bastard Sword": [
+   1,
+   4
+  ],
+  "Battle Axe": [
+   2,
+   3
+  ],
+  "Battle Belt": [
+   2,
+   1
+  ],
+  "Battle Boots": [
+   2,
+   2
+  ],
+  "Battle Cestus": [
+   1,
+   3
+  ],
+  "Battle Dart": [
+   1,
+   2
+  ],
+  "Battle Gauntlets": [
+   2,
+   2
+  ],
+  "Battle Hammer": [
+   2,
+   3
+  ],
+  "Battle Scythe": [
+   2,
+   4
+  ],
+  "Battle Staff": [
+   1,
+   4
+  ],
+  "Battle Sword": [
+   2,
+   3
+  ],
+  "Bearded Axe": [
+   2,
+   3
+  ],
+  "Bec-de-Corbin": [
+   2,
+   4
+  ],
+  "Belt": [
+   2,
+   1
+  ],
+  "Berserker Axe": [
+   2,
+   3
+  ],
+  "Bill": [
+   2,
+   4
+  ],
+  "Blade": [
+   1,
+   3
+  ],
+  "Blade Barrier": [
+   2,
+   3
+  ],
+  "Blade Bow": [
+   2,
+   3
+  ],
+  "Blade Talons": [
+   1,
+   3
+  ],
+  "Blood Spirit": [
+   2,
+   2
+  ],
+  "Bloodlord Skull": [
+   2,
+   2
+  ],
+  "Bolts": [
+   1,
+   3
+  ],
+  "Bone Helm": [
+   2,
+   2
+  ],
+  "Bone Knife": [
+   1,
+   2
+  ],
+  "Bone Shield": [
+   2,
+   3
+  ],
+  "Bone Visage": [
+   2,
+   2
+  ],
+  "Bone Wand": [
+   1,
+   2
+  ],
+  "Boneweave": [
+   2,
+   3
+  ],
+  "Boneweave Boots": [
+   2,
+   2
+  ],
+  "Boots": [
+   2,
+   2
+  ],
+  "Bramble Mitts": [
+   2,
+   2
+  ],
+  "Brandistock": [
+   2,
+   4
+  ],
+  "Breast Plate": [
+   2,
+   3
+  ],
+  "Broad Axe": [
+   2,
+   3
+  ],
+  "Broad Sword": [
+   2,
+   3
+  ],
+  "Buckler": [
+   2,
+   2
+  ],
+  "Burning Essence of Terror": [
+   1,
+   1
+  ],
+  "Burnt Wand": [
+   1,
+   2
+  ],
+  "Caduceus": [
+   2,
+   3
+  ],
+  "Cantor Trophy": [
+   2,
+   2
+  ],
+  "Cap": [
+   2,
+   2
+  ],
+  "Carnage Helm": [
+   2,
+   2
+  ],
+  "Casque": [
+   2,
+   2
+  ],
+  "Cedar Bow": [
+   2,
+   4
+  ],
+  "Cedar Staff": [
+   1,
+   4
+  ],
+  "Ceremonial Bow": [
+   2,
+   4
+  ],
+  "Ceremonial Javelin": [
+   1,
+   3
+  ],
+  "Ceremonial Pike": [
+   2,
+   4
+  ],
+  "Ceremonial Spear": [
+   2,
+   4
+  ],
+  "Cestus": [
+   1,
+   3
+  ],
+  "Chain Boots": [
+   2,
+   2
+  ],
+  "Chain Gloves": [
+   2,
+   2
+  ],
+  "Chain Mail": [
+   2,
+   3
+  ],
+  "Champion Axe": [
+   2,
+   4
+  ],
+  "Champion Sword": [
+   1,
+   4
+  ],
+  "Chaos Armor": [
+   2,
+   3
+  ],
+  "Charged Essence of Hatred": [
+   1,
+   1
+  ],
+  "Chu-Ko-Nu": [
+   2,
+   3
+  ],
+  "Cinquedeas": [
+   1,
+   3
+  ],
+  "Circlet": [
+   2,
+   2
+  ],
+  "Clasped Orb": [
+   1,
+   2
+  ],
+  "Claws": [
+   1,
+   3
+  ],
+  "Claymore": [
+   1,
+   4
+  ],
+  "Cleaver": [
+   2,
+   3
+  ],
+  "Cloudy Sphere": [
+   1,
+   2
+  ],
+  "Club": [
+   1,
+   3
+  ],
+  "Colossus Blade": [
+   2,
+   4
+  ],
+  "Colossus Crossbow": [
+   2,
+   4
+  ],
+  "Colossus Girdle": [
+   2,
+   1
+  ],
+  "Colossus Sword": [
+   2,
+   4
+  ],
+  "Colossus Voulge": [
+   2,
+   4
+  ],
+  "Composite Bow": [
+   2,
+   3
+  ],
+  "Conqueror Crown": [
+   2,
+   2
+  ],
+  "Conquest Sword": [
+   2,
+   3
+  ],
+  "Corona": [
+   2,
+   2
+  ],
+  "Coronet": [
+   2,
+   2
+  ],
+  "Crossbow": [
+   2,
+   3
+  ],
+  "Crowbill": [
+   2,
+   3
+  ],
+  "Crown": [
+   2,
+   2
+  ],
+  "Crown Shield": [
+   2,
+   2
+  ],
+  "Crusader Bow": [
+   2,
+   4
+  ],
+  "Crusader Gauntlets": [
+   2,
+   2
+  ],
+  "Cryptic Axe": [
+   2,
+   4
+  ],
+  "Cryptic Sword": [
+   2,
+   3
+  ],
+  "Crystal Sword": [
+   2,
+   3
+  ],
+  "Crystalline Globe": [
+   1,
+   2
+  ],
+  "Cudgel": [
+   1,
+   3
+  ],
+  "Cuirass": [
+   2,
+   3
+  ],
+  "Cutlass": [
+   1,
+   3
+  ],
+  "Dacian Falx": [
+   1,
+   4
+  ],
+  "Dagger": [
+   1,
+   2
+  ],
+  "Death Mask": [
+   2,
+   2
+  ],
+  "Decapitator": [
+   2,
+   3
+  ],
+  "Defender": [
+   2,
+   2
+  ],
+  "Demon Crossbow": [
+   2,
+   3
+  ],
+  "Demon Head": [
+   2,
+   2
+  ],
+  "Demon Heart": [
+   1,
+   2
+  ],
+  "Demonhead": [
+   2,
+   2
+  ],
+  "Demonhide Armor": [
+   2,
+   3
+  ],
+  "Demonhide Boots": [
+   2,
+   2
+  ],
+  "Demonhide Gloves": [
+   2,
+   2
+  ],
+  "Demonhide Sash": [
+   2,
+   1
+  ],
+  "Destroyer Helm": [
+   2,
+   2
+  ],
+  "Devil Star": [
+   1,
+   3
+  ],
+  "Diadem": [
+   2,
+   2
+  ],
+  "Diamond Bow": [
+   2,
+   3
+  ],
+  "Diamond Mail": [
+   2,
+   3
+  ],
+  "Dimensional Blade": [
+   2,
+   3
+  ],
+  "Dimensional Shard": [
+   1,
+   3
+  ],
+  "Dirk": [
+   1,
+   2
+  ],
+  "Divine Scepter": [
+   2,
+   3
+  ],
+  "Double Axe": [
+   2,
+   3
+  ],
+  "Double Bow": [
+   2,
+   3
+  ],
+  "Dragon Shield": [
+   2,
+   3
+  ],
+  "Dream Spirit": [
+   2,
+   2
+  ],
+  "Dusk Shroud": [
+   2,
+   3
+  ],
+  "Eagle Orb": [
+   1,
+   2
+  ],
+  "Earth Spirit": [
+   2,
+   2
+  ],
+  "Edge Bow": [
+   2,
+   3
+  ],
+  "Elder Staff": [
+   1,
+   4
+  ],
+  "Eldritch Orb": [
+   1,
+   2
+  ],
+  "Elegant Blade": [
+   1,
+   3
+  ],
+  "Embossed Plate": [
+   2,
+   3
+  ],
+  "Espandon": [
+   1,
+   4
+  ],
+  "Ettin Axe": [
+   2,
+   3
+  ],
+  "Executioner Sword": [
+   2,
+   4
+  ],
+  "Falcata": [
+   1,
+   3
+  ],
+  "Falchion": [
+   1,
+   3
+  ],
+  "Falcon Mask": [
+   2,
+   2
+  ],
+  "Fanged Helm": [
+   2,
+   2
+  ],
+  "Fanged Knife": [
+   1,
+   3
+  ],
+  "Fascia": [
+   1,
+   3
+  ],
+  "Feral Axe": [
+   2,
+   3
+  ],
+  "Feral Claws": [
+   1,
+   3
+  ],
+  "Festering Essence of Destruction": [
+   1,
+   1
+  ],
+  "Fetish Trophy": [
+   2,
+   2
+  ],
+  "Field Plate": [
+   2,
+   3
+  ],
+  "Flail": [
+   2,
+   3
+  ],
+  "Flamberge": [
+   2,
+   4
+  ],
+  "Flanged Mace": [
+   1,
+   3
+  ],
+  "Flying Axe": [
+   1,
+   2
+  ],
+  "Flying Knife": [
+   1,
+   2
+  ],
+  "Francisca": [
+   1,
+   2
+  ],
+  "Full Helm": [
+   2,
+   2
+  ],
+  "Full Plate Mail": [
+   2,
+   3
+  ],
+  "Fury Visor": [
+   2,
+   2
+  ],
+  "Fuscina": [
+   2,
+   4
+  ],
+  "Gargoyle Head": [
+   2,
+   2
+  ],
+  "Gauntlets": [
+   2,
+   2
+  ],
+  "Ghost Armor": [
+   2,
+   3
+  ],
+  "Ghost Glaive": [
+   1,
+   4
+  ],
+  "Ghost Spear": [
+   2,
+   4
+  ],
+  "Ghost Wand": [
+   1,
+   2
+  ],
+  "Giant Axe": [
+   2,
+   3
+  ],
+  "Giant Conch": [
+   2,
+   2
+  ],
+  "Giant Sword": [
+   1,
+   4
+  ],
+  "Giant Thresher": [
+   2,
+   4
+  ],
+  "Gilded Shield": [
+   2,
+   4
+  ],
+  "Gladius": [
+   1,
+   3
+  ],
+  "Glaive": [
+   1,
+   4
+  ],
+  "Glorious Axe": [
+   2,
+   3
+  ],
+  "Glowing Orb": [
+   1,
+   2
+  ],
+  "Gnarled Staff": [
+   1,
+   4
+  ],
+  "Gorgon Crossbow": [
+   2,
+   3
+  ],
+  "Gothic Axe": [
+   2,
+   4
+  ],
+  "Gothic Bow": [
+   2,
+   4
+  ],
+  "Gothic Plate": [
+   2,
+   3
+  ],
+  "Gothic Shield": [
+   2,
+   4
+  ],
+  "Gothic Staff": [
+   1,
+   4
+  ],
+  "Gothic Sword": [
+   1,
+   4
+  ],
+  "Grand Charm": [
+   1,
+   3
+  ],
+  "Grand Crown": [
+   2,
+   2
+  ],
+  "Grand Matron Bow": [
+   2,
+   4
+  ],
+  "Grand Scepter": [
+   1,
+   3
+  ],
+  "Grave Wand": [
+   1,
+   2
+  ],
+  "Great Axe": [
+   2,
+   4
+  ],
+  "Great Bow": [
+   2,
+   3
+  ],
+  "Great Hauberk": [
+   2,
+   3
+  ],
+  "Great Helm": [
+   2,
+   2
+  ],
+  "Great Maul": [
+   2,
+   3
+  ],
+  "Great Pilum": [
+   1,
+   3
+  ],
+  "Great Poleaxe": [
+   2,
+   4
+  ],
+  "Great Sword": [
+   2,
+   4
+  ],
+  "Greater Claws": [
+   1,
+   3
+  ],
+  "Greater Talons": [
+   1,
+   3
+  ],
+  "Greaves": [
+   2,
+   2
+  ],
+  "Griffon Headdress": [
+   2,
+   2
+  ],
+  "Grim Helm": [
+   2,
+   2
+  ],
+  "Grim Scythe": [
+   2,
+   4
+  ],
+  "Grim Shield": [
+   2,
+   3
+  ],
+  "Grim Wand": [
+   1,
+   2
+  ],
+  "Guardian Crown": [
+   2,
+   2
+  ],
+  "Halberd": [
+   2,
+   4
+  ],
+  "Hand Axe": [
+   1,
+   3
+  ],
+  "Hand Scythe": [
+   1,
+   3
+  ],
+  "Hard Leather Armor": [
+   2,
+   3
+  ],
+  "Harpoon": [
+   1,
+   4
+  ],
+  "Hatchet": [
+   1,
+   3
+  ],
+  "Hatchet Hands": [
+   1,
+   3
+  ],
+  "Hawk Helm": [
+   2,
+   2
+  ],
+  "Heater": [
+   2,
+   2
+  ],
+  "Heavenly Stone": [
+   1,
+   2
+  ],
+  "Heavy Belt": [
+   2,
+   1
+  ],
+  "Heavy Boots": [
+   2,
+   2
+  ],
+  "Heavy Bracers": [
+   2,
+   2
+  ],
+  "Heavy Crossbow": [
+   2,
+   4
+  ],
+  "Heavy Gloves": [
+   2,
+   2
+  ],
+  "Hellforge Plate": [
+   2,
+   3
+  ],
+  "Hellspawn Skull": [
+   2,
+   2
+  ],
+  "Helm": [
+   2,
+   2
+  ],
+  "Heraldic Shield": [
+   2,
+   4
+  ],
+  "Hierophant Trophy": [
+   2,
+   2
+  ],
+  "Highland Blade": [
+   1,
+   4
+  ],
+  "Holy Water Sprinkler": [
+   1,
+   3
+  ],
+  "Horned Helm": [
+   2,
+   2
+  ],
+  "Hunter's Bow": [
+   2,
+   3
+  ],
+  "Hunter's Guise": [
+   2,
+   2
+  ],
+  "Hurlbat": [
+   2,
+   3
+  ],
+  "Hydra Bow": [
+   2,
+   4
+  ],
+  "Hydra Edge": [
+   1,
+   3
+  ],
+  "Hydraskull": [
+   2,
+   2
+  ],
+  "Hyperion": [
+   2,
+   3
+  ],
+  "Hyperion Javelin": [
+   1,
+   3
+  ],
+  "Hyperion Spear": [
+   2,
+   4
+  ],
+  "Jagged Star": [
+   1,
+   3
+  ],
+  "Jared's Stone": [
+   1,
+   3
+  ],
+  "Javelin": [
+   1,
+   3
+  ],
+  "Jawbone Cap": [
+   2,
+   2
+  ],
+  "Jawbone Visor": [
+   2,
+   2
+  ],
+  "Jewel": [
+   1,
+   1
+  ],
+  "Jo Staff": [
+   1,
+   3
+  ],
+  "Katar": [
+   1,
+   3
+  ],
+  "Kite Shield": [
+   2,
+   3
+  ],
+  "Knout": [
+   2,
+   3
+  ],
+  "Kraken Shell": [
+   2,
+   3
+  ],
+  "Kris": [
+   1,
+   3
+  ],
+  "Kurast Shield": [
+   2,
+   4
+  ],
+  "Lacquered Plate": [
+   2,
+   3
+  ],
+  "Lance": [
+   2,
+   4
+  ],
+  "Large Axe": [
+   2,
+   3
+  ],
+  "Large Charm": [
+   1,
+   2
+  ],
+  "Large Shield": [
+   2,
+   3
+  ],
+  "Large Siege Bow": [
+   2,
+   4
+  ],
+  "Larzuk's Essence": [
+   1,
+   1
+  ],
+  "Leather Armor": [
+   2,
+   3
+  ],
+  "Leather Gloves": [
+   2,
+   2
+  ],
+  "Legend Spike": [
+   1,
+   3
+  ],
+  "Legend Sword": [
+   1,
+   4
+  ],
+  "Legendary Mallet": [
+   2,
+   3
+  ],
+  "Lich Wand": [
+   1,
+   2
+  ],
+  "Light Belt": [
+   2,
+   1
+  ],
+  "Light Crossbow": [
+   2,
+   3
+  ],
+  "Light Gauntlets": [
+   2,
+   2
+  ],
+  "Light Plate": [
+   2,
+   3
+  ],
+  "Light Plated Boots": [
+   2,
+   2
+  ],
+  "Linked Mail": [
+   2,
+   3
+  ],
+  "Lion Helm": [
+   2,
+   2
+  ],
+  "Lochaber Axe": [
+   2,
+   4
+  ],
+  "Long Battle Bow": [
+   2,
+   4
+  ],
+  "Long Bow": [
+   2,
+   4
+  ],
+  "Long Staff": [
+   1,
+   4
+  ],
+  "Long Sword": [
+   2,
+   3
+  ],
+  "Long War Bow": [
+   2,
+   4
+  ],
+  "Loricated Mail": [
+   2,
+   3
+  ],
+  "Luna": [
+   2,
+   2
+  ],
+  "Mace": [
+   1,
+   3
+  ],
+  "Mage Plate": [
+   2,
+   3
+  ],
+  "Maiden Javelin": [
+   1,
+   3
+  ],
+  "Maiden Pike": [
+   2,
+   4
+  ],
+  "Maiden Spear": [
+   2,
+   4
+  ],
+  "Mancatcher": [
+   2,
+   4
+  ],
+  "Martel de Fer": [
+   2,
+   3
+  ],
+  "Mask": [
+   2,
+   2
+  ],
+  "Matriarchal Bow": [
+   2,
+   4
+  ],
+  "Matriarchal Javelin": [
+   1,
+   3
+  ],
+  "Matriarchal Pike": [
+   2,
+   4
+  ],
+  "Matriarchal Spear": [
+   2,
+   4
+  ],
+  "Maul": [
+   2,
+   4
+  ],
+  "Mesh Armor": [
+   2,
+   3
+  ],
+  "Mesh Belt": [
+   2,
+   1
+  ],
+  "Mesh Boots": [
+   2,
+   2
+  ],
+  "Mighty Scepter": [
+   1,
+   3
+  ],
+  "Military Axe": [
+   2,
+   3
+  ],
+  "Military Pick": [
+   2,
+   3
+  ],
+  "Minion Skull": [
+   2,
+   2
+  ],
+  "Mirrored Boots": [
+   2,
+   2
+  ],
+  "Mithril Coil": [
+   2,
+   1
+  ],
+  "Mithril Point": [
+   1,
+   2
+  ],
+  "Monarch": [
+   2,
+   3
+  ],
+  "Morning Star": [
+   1,
+   3
+  ],
+  "Mummified Trophy": [
+   2,
+   2
+  ],
+  "Myrmidon Greaves": [
+   2,
+   2
+  ],
+  "Mythical Sword": [
+   1,
+   3
+  ],
+  "Naga": [
+   2,
+   3
+  ],
+  "Ogre Axe": [
+   2,
+   4
+  ],
+  "Ogre Gauntlets": [
+   2,
+   2
+  ],
+  "Ogre Maul": [
+   2,
+   4
+  ],
+  "Ornate Plate": [
+   2,
+   3
+  ],
+  "Overseer Skull": [
+   2,
+   2
+  ],
+  "Partizan": [
+   2,
+   4
+  ],
+  "Pavise": [
+   2,
+   3
+  ],
+  "Pellet Bow": [
+   2,
+   3
+  ],
+  "Petrified Wand": [
+   1,
+   2
+  ],
+  "Phase Blade": [
+   2,
+   3
+  ],
+  "Pike": [
+   2,
+   4
+  ],
+  "Pilum": [
+   1,
+   3
+  ],
+  "Plate Mail": [
+   2,
+   3
+  ],
+  "Plated Belt": [
+   2,
+   1
+  ],
+  "Poignard": [
+   1,
+   2
+  ],
+  "Poleaxe": [
+   2,
+   4
+  ],
+  "Polished Wand": [
+   1,
+   2
+  ],
+  "Preserved Head": [
+   2,
+   2
+  ],
+  "Protector Shield": [
+   2,
+   4
+  ],
+  "Quarterstaff": [
+   1,
+   4
+  ],
+  "Quhab": [
+   1,
+   3
+  ],
+  "Quilted Armor": [
+   2,
+   3
+  ],
+  "Rage Mask": [
+   2,
+   2
+  ],
+  "Razor Bow": [
+   2,
+   3
+  ],
+  "Reflex Bow": [
+   2,
+   4
+  ],
+  "Reinforced Mace": [
+   1,
+   3
+  ],
+  "Repeating Crossbow": [
+   2,
+   3
+  ],
+  "Ring": [
+   1,
+   1
+  ],
+  "Ring Mail": [
+   2,
+   3
+  ],
+  "Rondache": [
+   2,
+   2
+  ],
+  "Rondel": [
+   1,
+   2
+  ],
+  "Round Shield": [
+   2,
+   2
+  ],
+  "Royal Shield": [
+   2,
+   2
+  ],
+  "Rune Bow": [
+   2,
+   3
+  ],
+  "Rune Scepter": [
+   1,
+   3
+  ],
+  "Rune Staff": [
+   2,
+   4
+  ],
+  "Rune Sword": [
+   2,
+   3
+  ],
+  "Runic Talons": [
+   1,
+   3
+  ],
+  "Russet Armor": [
+   2,
+   3
+  ],
+  "Sabre": [
+   1,
+   3
+  ],
+  "Sacred Armor": [
+   2,
+   3
+  ],
+  "Sacred Feathers": [
+   2,
+   2
+  ],
+  "Sacred Globe": [
+   1,
+   2
+  ],
+  "Sacred Rondache": [
+   2,
+   2
+  ],
+  "Sacred Targe": [
+   2,
+   2
+  ],
+  "Sallet": [
+   2,
+   2
+  ],
+  "Sash": [
+   2,
+   1
+  ],
+  "Savage Helmet": [
+   2,
+   2
+  ],
+  "Scale Mail": [
+   2,
+   3
+  ],
+  "Scarab Husk": [
+   2,
+   3
+  ],
+  "Scarabshell Boots": [
+   2,
+   2
+  ],
+  "Scepter": [
+   1,
+   3
+  ],
+  "Scimitar": [
+   1,
+   3
+  ],
+  "Scissors Katar": [
+   1,
+   3
+  ],
+  "Scissors Quhab": [
+   1,
+   3
+  ],
+  "Scissors Suwayyah": [
+   1,
+   3
+  ],
+  "Scourge": [
+   2,
+   3
+  ],
+  "Scutum": [
+   2,
+   3
+  ],
+  "Scythe": [
+   2,
+   4
+  ],
+  "Seraph Rod": [
+   1,
+   3
+  ],
+  "Serpentskin Armor": [
+   2,
+   3
+  ],
+  "Sexton Trophy": [
+   2,
+   2
+  ],
+  "Shadow Bow": [
+   2,
+   4
+  ],
+  "Shadow Plate": [
+   2,
+   3
+  ],
+  "Shako": [
+   2,
+   2
+  ],
+  "Shamshir": [
+   1,
+   3
+  ],
+  "Sharkskin Belt": [
+   2,
+   1
+  ],
+  "Sharkskin Boots": [
+   2,
+   2
+  ],
+  "Sharkskin Gloves": [
+   2,
+   2
+  ],
+  "Sharktooth Armor": [
+   2,
+   3
+  ],
+  "Shillelagh": [
+   1,
+   4
+  ],
+  "Short Battle Bow": [
+   2,
+   3
+  ],
+  "Short Bow": [
+   2,
+   3
+  ],
+  "Short Siege Bow": [
+   2,
+   3
+  ],
+  "Short Spear": [
+   1,
+   3
+  ],
+  "Short Staff": [
+   1,
+   3
+  ],
+  "Short Sword": [
+   1,
+   3
+  ],
+  "Short War Bow": [
+   2,
+   3
+  ],
+  "Siege Crossbow": [
+   2,
+   3
+  ],
+  "Silver-edged Axe": [
+   2,
+   3
+  ],
+  "Simbilan": [
+   1,
+   3
+  ],
+  "Skull Cap": [
+   2,
+   2
+  ],
+  "Sky Spirit": [
+   2,
+   2
+  ],
+  "Slayer Guard": [
+   2,
+   2
+  ],
+  "Small Charm": [
+   1,
+   1
+  ],
+  "Small Crescent": [
+   2,
+   3
+  ],
+  "Small Shield": [
+   2,
+   2
+  ],
+  "Smoked Sphere": [
+   1,
+   2
+  ],
+  "Sparkling Ball": [
+   1,
+   2
+  ],
+  "Spear": [
+   2,
+   4
+  ],
+  "Spetum": [
+   2,
+   4
+  ],
+  "Spiculum": [
+   1,
+   4
+  ],
+  "Spider Bow": [
+   2,
+   3
+  ],
+  "Spiderweb Sash": [
+   2,
+   1
+  ],
+  "Spiked Club": [
+   1,
+   3
+  ],
+  "Spiked Shield": [
+   2,
+   3
+  ],
+  "Spired Helm": [
+   2,
+   2
+  ],
+  "Spirit Mask": [
+   2,
+   2
+  ],
+  "Splint Mail": [
+   2,
+   3
+  ],
+  "Stag Bow": [
+   2,
+   4
+  ],
+  "Stalagmite": [
+   1,
+   4
+  ],
+  "Stiletto": [
+   1,
+   3
+  ],
+  "Studded Leather": [
+   2,
+   3
+  ],
+  "Stygian Pike": [
+   2,
+   4
+  ],
+  "Stygian Pilum": [
+   1,
+   3
+  ],
+  "Succubus Skull": [
+   2,
+   2
+  ],
+  "Sun Spirit": [
+   2,
+   2
+  ],
+  "Suwayyah": [
+   1,
+   3
+  ],
+  "Swirling Crystal": [
+   1,
+   3
+  ],
+  "Tabar": [
+   2,
+   3
+  ],
+  "Targe": [
+   2,
+   2
+  ],
+  "Templar Coat": [
+   2,
+   3
+  ],
+  "Thresher": [
+   2,
+   4
+  ],
+  "Throwing Axe": [
+   1,
+   2
+  ],
+  "Throwing Knife": [
+   1,
+   2
+  ],
+  "Throwing Spear": [
+   1,
+   4
+  ],
+  "Thunder Maul": [
+   2,
+   3
+  ],
+  "Tiara": [
+   2,
+   2
+  ],
+  "Tigulated Mail": [
+   2,
+   3
+  ],
+  "Tomahawk": [
+   1,
+   3
+  ],
+  "Tomb Wand": [
+   1,
+   2
+  ],
+  "Totemic Mask": [
+   2,
+   2
+  ],
+  "Tower Shield": [
+   2,
+   3
+  ],
+  "Trellised Armor": [
+   2,
+   3
+  ],
+  "Trident": [
+   2,
+   4
+  ],
+  "Troll Belt": [
+   2,
+   1
+  ],
+  "Troll Nest": [
+   2,
+   3
+  ],
+  "Truncheon": [
+   1,
+   3
+  ],
+  "Tulwar": [
+   1,
+   3
+  ],
+  "Tusk Sword": [
+   1,
+   4
+  ],
+  "Twin Axe": [
+   2,
+   3
+  ],
+  "Two-Handed Sword": [
+   1,
+   4
+  ],
+  "Tyrant Club": [
+   1,
+   3
+  ],
+  "Unearthed Wand": [
+   1,
+   2
+  ],
+  "Unraveller Head": [
+   2,
+   2
+  ],
+  "Vambraces": [
+   2,
+   2
+  ],
+  "Vampirebone Gloves": [
+   2,
+   2
+  ],
+  "Vampirefang Belt": [
+   2,
+   1
+  ],
+  "Vortex Orb": [
+   1,
+   2
+  ],
+  "Vortex Shield": [
+   2,
+   2
+  ],
+  "Voulge": [
+   2,
+   4
+  ],
+  "Walking Stick": [
+   1,
+   3
+  ],
+  "Wand": [
+   1,
+   2
+  ],
+  "War Axe": [
+   2,
+   3
+  ],
+  "War Belt": [
+   2,
+   1
+  ],
+  "War Boots": [
+   2,
+   2
+  ],
+  "War Club": [
+   2,
+   4
+  ],
+  "War Dart": [
+   1,
+   2
+  ],
+  "War Fist": [
+   1,
+   3
+  ],
+  "War Fork": [
+   2,
+   4
+  ],
+  "War Gauntlets": [
+   2,
+   2
+  ],
+  "War Hammer": [
+   2,
+   3
+  ],
+  "War Hat": [
+   2,
+   2
+  ],
+  "War Javelin": [
+   1,
+   3
+  ],
+  "War Pike": [
+   2,
+   4
+  ],
+  "War Scepter": [
+   2,
+   3
+  ],
+  "War Scythe": [
+   2,
+   4
+  ],
+  "War Spear": [
+   2,
+   4
+  ],
+  "War Spike": [
+   2,
+   3
+  ],
+  "War Staff": [
+   2,
+   4
+  ],
+  "War Sword": [
+   1,
+   3
+  ],
+  "Ward": [
+   2,
+   4
+  ],
+  "Ward Bow": [
+   2,
+   3
+  ],
+  "Winged Axe": [
+   2,
+   3
+  ],
+  "Winged Harpoon": [
+   1,
+   4
+  ],
+  "Winged Helm": [
+   2,
+   2
+  ],
+  "Winged Knife": [
+   1,
+   2
+  ],
+  "Wire Fleece": [
+   2,
+   3
+  ],
+  "Wolf Head": [
+   2,
+   2
+  ],
+  "Wrist Blade": [
+   1,
+   3
+  ],
+  "Wrist Spike": [
+   1,
+   3
+  ],
+  "Wrist Sword": [
+   1,
+   3
+  ],
+  "Wyrmhide": [
+   2,
+   3
+  ],
+  "Wyrmhide Boots": [
+   2,
+   2
+  ],
+  "Yari": [
+   2,
+   4
+  ],
+  "Yew Wand": [
+   1,
+   2
+  ],
+  "Zakarum Shield": [
+   2,
+   4
+  ],
+  "Zombie Head": [
+   2,
+   2
+  ],
+  "Zweihander": [
+   2,
+   4
+  ]
+ },
+ "cell": 28
+}

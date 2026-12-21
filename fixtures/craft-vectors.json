@@ -1,0 +1,583 @@
+{
+ "inputs": {
+  "streamSeed": 16,
+  "wave1Cls": "amazon",
+  "wave1Seed": 12345
+ },
+ "outputs": {
+  "cases": [
+   {
+    "cls": "amazon",
+    "mf": 0,
+    "picks": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "seed": 12345,
+    "waves": [
+     {
+      "deals": 1,
+      "offer": [
+       {
+        "handicap": null,
+        "line": "Spiculum",
+        "tier": 0
+       },
+       {
+        "handicap": null,
+        "line": "Simbilan",
+        "tier": 0
+       },
+       {
+        "handicap": null,
+        "line": "Russet Armor",
+        "tier": 0
+       },
+       {
+        "handicap": null,
+        "line": "Cuirass",
+        "tier": 0
+       }
+      ]
+     },
+     {
+      "deals": 1,
+      "offer": [
+       {
+        "handicap": {
+         "id": "packs",
+         "tier": 1
+        },
+        "line": "a:s:skilltab2",
+        "tier": 1
+       },
+       {
+        "handicap": {
+         "id": "noBelt",
+         "tier": 3
+        },
+        "line": "u:item_skillonhit|240",
+        "tier": 3
+       },
+       {
+        "handicap": {
+         "id": "eliteAffix",
+         "picks": [
+          "fire",
+          "cold"
+         ],
+         "tier": 1
+        },
+        "line": "u:item_skillonhit|66",
+        "tier": 1
+       },
+       {
+        "handicap": {
+         "id": "speed",
+         "tier": 3
+        },
+        "line": "u:item_singleskill|20",
+        "tier": 3
+       }
+      ]
+     },
+     {
+      "deals": 1,
+      "offer": [
+       {
+        "handicap": {
+         "id": "eliteAffix",
+         "picks": [
+          "cold",
+          "fast"
+         ],
+         "tier": 1
+        },
+        "line": "a:g120:poisonResist",
+        "tier": 1
+       },
+       {
+        "handicap": {
+         "id": "fcr",
+         "tier": 3
+        },
+        "line": "u:item_skillonhit|83",
+        "tier": 3
+       },
+       {
+        "handicap": {
+         "id": "damage",
+         "kind": "magic",
+         "tier": 1
+        },
+        "line": "u:item_aura|119",
+        "tier": 1
+       },
+       {
+        "handicap": {
+         "id": "packs",
+         "tier": 1
+        },
+        "line": "a:g105:enhancedDamage",
+        "tier": 1
+       }
+      ]
+     },
+     {
+      "deals": 1,
+      "offer": [
+       {
+        "handicap": {
+         "id": "ias",
+         "tier": 3
+        },
+        "line": "u:item_skillonhit|44",
+        "tier": 3
+       },
+       {
+        "handicap": {
+         "id": "damage",
+         "kind": "poison",
+         "tier": 0
+        },
+        "line": "a:g110:attackRatingPoints",
+        "tier": 0
+       },
+       {
+        "handicap": {
+         "id": "monsterLife",
+         "tier": 0
+        },
+        "line": "u:passive_fire_pierce|",
+        "tier": 0
+       },
+       {
+        "handicap": {
+         "id": "packs",
+         "tier": 1
+        },
+        "line": "u:passive_fire_mastery|",
+        "tier": 1
+       }
+      ]
+     },
+     {
+      "deals": 1,
+      "offer": [
+       {
+        "handicap": {
+         "id": "monsterLife",
+         "tier": 3
+        },
+        "line": "u:item_skillonattack|53",
+        "tier": 3
+       },
+       {
+        "handicap": {
+         "id": "damage",
+         "kind": "physical",
+         "tier": 3
+        },
+        "line": "u:item_skillonhit|84",
+        "tier": 3
+       },
+       {
+        "handicap": {
+         "id": "speed",
+         "tier": 3
+        },
+        "line": "u:item_skillonhit|244",
+        "tier": 3
+       },
+       {
+        "handicap": {
+         "id": "eliteAffix",
+         "picks": [
+          "curse",
+          "strong"
+         ],
+         "tier": 0
+        },
+        "line": "u:item_aura|119",
+        "tier": 0
+       }
+      ]
+     },
+     {
+      "deals": 1,
+      "offer": [
+       {
+        "handicap": {
+         "id": "resist",
+         "tier": 0
+        },
+        "line": "a:g110:attackRatingPoints",
+        "tier": 0
+       },
+       {
+        "handicap": {
+         "id": "monsterDamage",
+         "tier": 0
+        },
+        "line": "u:passive_fire_mastery|",
+        "tier": 0
+       },
+       {
+        "handicap": {
+         "id": "damage",
+         "kind": "physical",
+         "tier": 3
+        },
+        "line": "u:item_cannotbefrozen|",
+        "tier": 3
+       },
+       {
+        "handicap": {
+         "id": "healing",
+         "tier": 3
+        },
+        "line": "u:item_skillonhit|225",
+        "tier": 3
+       }
+      ]
+     },
+     {
+      "deals": 1,
+      "offer": [
+       {
+        "handicap": {
+         "id": "resist",
+         "tier": 0
+        },
+        "line": "a:g15:minDamage",
+        "tier": 0
+       },
+       {
+        "handicap": {
+         "id": "smiths",
+         "tier": 3
+        },
+        "line": "u:item_singleskill|16",
+        "tier": 3
+       },
+       {
+        "handicap": {
+         "id": "eliteAffix",
+         "picks": [
+          "multishot",
+          "spectralhit"
+         ],
+         "tier": 3
+        },
+        "line": "u:item_skillonhit|49",
+        "tier": 3
+       },
+       {
+        "handicap": {
+         "id": "damage",
+         "kind": "lightning",
+         "tier": 3
+        },
+        "line": "u:item_ignoretargetac|",
+        "tier": 3
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "cls": "sorceress",
+    "mf": 64,
+    "picks": [
+     2,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "seed": 2884381173,
+    "waves": [
+     {
+      "deals": 1,
+      "offer": [
+       {
+        "handicap": null,
+        "line": "Ring",
+        "tier": 0
+       },
+       {
+        "handicap": null,
+        "line": "Mesh Boots",
+        "tier": 0
+       },
+       {
+        "handicap": null,
+        "line": "Crystalline Globe",
+        "tier": 0
+       },
+       {
+        "handicap": null,
+        "line": "Demonhide Gloves",
+        "tier": 0
+       }
+      ]
+     },
+     {
+      "deals": 1,
+      "offer": [
+       {
+        "handicap": {
+         "id": "eliteAffix",
+         "picks": [
+          "multishot",
+          "strong"
+         ],
+         "tier": 3
+        },
+        "line": "u:item_singleskill|51",
+        "tier": 3
+       },
+       {
+        "handicap": {
+         "id": "ias",
+         "tier": 2
+        },
+        "line": "u:passive_fire_mastery|",
+        "tier": 2
+       },
+       {
+        "handicap": {
+         "id": "packs",
+         "tier": 2
+        },
+        "line": "a:s:skilltab3",
+        "tier": 2
+       },
+       {
+        "handicap": {
+         "id": "monsters",
+         "tier": 3
+        },
+        "line": "u:item_singleskill|54",
+        "tier": 3
+       }
+      ]
+     },
+     {
+      "deals": 1,
+      "offer": [
+       {
+        "handicap": {
+         "id": "smiths",
+         "tier": 3
+        },
+        "line": "u:item_singleskill|42",
+        "tier": 3
+       },
+       {
+        "handicap": {
+         "id": "monsterLife",
+         "tier": 3
+        },
+        "line": "u:item_singleskill|61",
+        "tier": 3
+       },
+       {
+        "handicap": {
+         "id": "monsterDamage",
+         "tier": 2
+        },
+        "line": "u:item_fastercastrate|",
+        "tier": 2
+       },
+       {
+        "handicap": {
+         "id": "regen",
+         "tier": 2
+        },
+        "line": "a:s:skilltab5",
+        "tier": 2
+       }
+      ]
+     },
+     {
+      "deals": 1,
+      "offer": [
+       {
+        "handicap": {
+         "id": "eliteAffix",
+         "picks": [
+          "lightning",
+          "strong"
+         ],
+         "tier": 1
+        },
+        "line": "u:item_aura|119",
+        "tier": 1
+       },
+       {
+        "handicap": {
+         "id": "resist",
+         "tier": 1
+        },
+        "line": "a:g119:lightningResist",
+        "tier": 1
+       },
+       {
+        "handicap": {
+         "id": "smiths",
+         "tier": 3
+        },
+        "line": "a:s:skilltab5",
+        "tier": 3
+       },
+       {
+        "handicap": {
+         "id": "resist",
+         "tier": 1
+        },
+        "line": "u:passive_cold_pierce|",
+        "tier": 1
+       }
+      ]
+     },
+     {
+      "deals": 1,
+      "offer": [
+       {
+        "handicap": {
+         "id": "ias",
+         "tier": 3
+        },
+        "line": "u:item_elemskill|1",
+        "tier": 3
+       },
+       {
+        "handicap": {
+         "id": "monsters",
+         "tier": 3
+        },
+        "line": "u:item_singleskill|46",
+        "tier": 3
+       },
+       {
+        "handicap": {
+         "id": "speed",
+         "tier": 2
+        },
+        "line": "u:passive_fire_pierce|",
+        "tier": 2
+       },
+       {
+        "handicap": {
+         "id": "damage",
+         "kind": "physical",
+         "tier": 2
+        },
+        "line": "a:s:classskills1",
+        "tier": 2
+       }
+      ]
+     },
+     {
+      "deals": 1,
+      "offer": [
+       {
+        "handicap": {
+         "id": "monsterDamage",
+         "tier": 0
+        },
+        "line": "a:g138:fireMinDamage",
+        "tier": 0
+       },
+       {
+        "handicap": {
+         "id": "regen",
+         "tier": 1
+        },
+        "line": "a:s:skilltab4",
+        "tier": 1
+       },
+       {
+        "handicap": {
+         "id": "ias",
+         "tier": 0
+        },
+        "line": "u:passive_fire_pierce|",
+        "tier": 0
+       },
+       {
+        "handicap": {
+         "id": "ias",
+         "tier": 1
+        },
+        "line": "a:g115:mana",
+        "tier": 1
+       }
+      ]
+     },
+     {
+      "deals": 1,
+      "offer": [
+       {
+        "handicap": {
+         "id": "fcr",
+         "tier": 2
+        },
+        "line": "u:passive_ltng_mastery|",
+        "tier": 2
+       },
+       {
+        "handicap": {
+         "id": "fcr",
+         "tier": 3
+        },
+        "line": "u:item_singleskill|48",
+        "tier": 3
+       },
+       {
+        "handicap": {
+         "id": "monsterDamage",
+         "tier": 3
+        },
+        "line": "u:passive_pois_pierce|",
+        "tier": 3
+       },
+       {
+        "handicap": {
+         "id": "healing",
+         "tier": 2
+        },
+        "line": "u:item_elemskill|1",
+        "tier": 2
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "draws": [
+   0.3727279081940651,
+   0.11248017521575093,
+   0.2640684435609728,
+   0.22258953168056905,
+   0.6691757987719029,
+   0.7398141762241721,
+   0.04458650969900191,
+   0.2181291407905519
+  ],
+  "wave1": [
+   "Spiculum",
+   "Simbilan",
+   "Russet Armor",
+   "Cuirass"
+  ]
+ }
+}
