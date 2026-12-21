@@ -66,52 +66,224 @@ function ensureStyles(): void {
 	if (document.getElementById(STYLE_ID)) return;
 	const style = document.createElement("style");
 	style.id = STYLE_ID;
-	style.textContent = `.inv-card { position: relative; }
-.inv-block { display: flex; flex-direction: column; gap: 8px; }
-.inv-head { display: flex; align-items: center; gap: 8px; }
-.inv-label { flex: 1; color: var(--muted); font: 600 13px var(--sans); letter-spacing: 0; text-transform: none; }
-.inv-grid { position: relative; flex: none; border: 1px solid var(--line); border-radius: 8px;
-    background-color: var(--bg);
-    background-image: linear-gradient(to right, var(--line) 1px, transparent 1px),
-        linear-gradient(to bottom, var(--line) 1px, transparent 1px);
-    background-size: var(--cell) var(--cell); }
-.inv-tile { position: absolute; box-sizing: border-box; overflow: hidden; padding: 2px 3px;
-    border: 1px solid var(--line); border-radius: 4px; background: var(--surface); color: var(--ink);
-    font: 400 9px/1.1 var(--sans); cursor: default; display: flex; align-items: flex-start; gap: 2px; }
-.inv-tile:hover { border-color: var(--accent); z-index: 2; }
-.inv-tile .item-icon { flex: none; width: 14px; height: 14px; }
-.inv-tile .item-sprite { width: 14px; height: 14px; }
-.inv-tile[data-rarity="unique"] { border-color: var(--wait); }
-.inv-tile[data-rarity="unique"] .item-icon { color: var(--wait); }
-.inv-tile[data-rarity="set"] { border-color: var(--ok); }
-.inv-tile[data-rarity="set"] .item-icon { color: var(--ok); }
-.inv-tile[data-rarity="rare"] { border-color: var(--boon); }
-.inv-tile[data-rarity="rare"] .item-icon { color: var(--boon); }
-.inv-tile[data-rarity="magic"] { border-color: var(--info); }
-.inv-tile[data-rarity="magic"] .item-icon { color: var(--info); }
-.inv-tile-name { pointer-events: none; }
-.inv-tabs { display: flex; flex-wrap: wrap; gap: 4px; }
-.inv-tab { min-height: 32px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px;
-    background: var(--surface); color: var(--muted); font: 500 12px var(--sans); cursor: pointer; }
-.inv-tab[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); border-color: #cfe0d7; }
-.inv-card button:disabled { opacity: 0.45; cursor: default; }
-.inv-held { margin: 0; padding: 6px 10px; border: 1px solid #ead9b8; border-radius: 8px;
-    background: #fdf7ea; color: var(--wait); font: 500 12px var(--sans); }
-.inv-status { margin: 0; color: var(--muted); font: 400 12px var(--sans); }
-.inv-actions { display: flex; gap: 8px; }
-.inv-actions .act { flex: 1; }
-.inv-equipped { display: flex; flex-direction: column; gap: 2px; margin: 0; }
-.inv-equip-row { display: flex; align-items: center; gap: 8px; font-size: 12px; }
-.inv-equip-row .item-icon { flex: none; width: 14px; height: 14px; color: var(--muted); }
-.inv-equip-row .item-sprite { width: 14px; height: 14px; }
-.inv-slot { flex: 0 0 72px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.inv-equip-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.inv-tooltip { position: absolute; z-index: 10; max-width: 240px; padding: 8px 10px;
-    border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink);
-    font: 400 12px/1.4 var(--sans); box-shadow: var(--shadow); pointer-events: none; }
-.inv-tip-name { font-weight: 600; margin-bottom: 4px; }
-.inv-tip-line { color: var(--muted); }
-.inv-empty { font-size: 13px; color: var(--muted); }
+	style.textContent = `
+/* The Inventory card, skinned as a Diablo II panel: etched stone, aged gold,
+   square cells, rarity glints. Scoped to .inv-* so the rest of the Deck keeps
+   its Linen look. */
+@font-face { font-family: "Almendra"; font-style: normal; font-weight: 400;
+    src: url("fonts/Almendra-Regular.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Almendra"; font-style: normal; font-weight: 700;
+    src: url("fonts/Almendra-Bold.woff2") format("woff2"); font-display: swap; }
+
+.inv-card {
+    --d2-gold: #c9a86a;
+    --d2-gold-hi: #e6cd93;
+    --d2-gold-dim: #6b5430;
+    --d2-bone: #d8cbb0;
+    --d2-ash: #9b8b6d;
+    --d2-line: rgba(201, 168, 106, 0.22);
+    --d2-display: "Almendra", "Optima", "Palatino Linotype", Palatino, Georgia, serif;
+    position: relative;
+    border: 1px solid #4d3c22;
+    outline: 1px solid rgba(201, 168, 106, 0.14);
+    outline-offset: -4px;
+    background-color: #0d0a06;
+    background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.85 0 0 0 0 0.72 0 0 0 0 0.45 0 0 0 0.055 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E"),
+        radial-gradient(120% 90% at 50% -20%, #2b2214 0%, #161109 45%, #0b0805 100%);
+    background-blend-mode: soft-light, normal;
+    color: var(--d2-bone);
+    box-shadow:
+        inset 0 1px 0 rgba(230, 205, 147, 0.18),
+        inset 0 0 0 1px #000,
+        inset 0 0 48px rgba(0, 0, 0, 0.75),
+        0 14px 32px rgba(0, 0, 0, 0.45);
+}
+#bag-mount .inv-card { border-radius: 0; }
+
+.inv-titlebar { display: flex; align-items: center; gap: 10px;
+    padding: 12px 16px 10px; border-bottom: 1px solid var(--d2-line); }
+.inv-card .inv-titlebar h2 { flex: none; margin: 0; padding: 0; border: 0;
+    color: var(--d2-gold); font: 700 17px/1.1 var(--d2-display);
+    letter-spacing: 0.12em; text-transform: uppercase;
+    text-shadow: 0 1px 0 #000, 0 0 14px rgba(201, 168, 106, 0.25); }
+.inv-gold { margin-left: auto; display: inline-flex; align-items: center; gap: 6px;
+    color: var(--d2-gold); font: 700 11px var(--d2-display);
+    letter-spacing: 0.1em; text-transform: uppercase; text-shadow: 0 1px 0 #000; }
+.inv-coin { width: 10px; height: 10px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ffe9a8, #c9a86a 45%, #7a5c26 80%);
+    box-shadow: 0 0 6px rgba(201, 168, 106, 0.5), inset 0 -1px 1px #5a3f14; }
+
+.inv-card .card-body { gap: 16px; padding: 14px 16px 16px; }
+.inv-row { display: flex; flex-wrap: wrap; gap: 16px 20px; align-items: flex-start; }
+.inv-block { display: flex; flex-direction: column; gap: 6px; }
+.inv-fit { width: max-content; }
+.inv-side { flex: 1 1 340px; min-width: 260px; display: flex; flex-direction: column; gap: 12px; }
+
+.inv-card .inv-head { display: flex; align-items: center; gap: 10px; }
+.inv-card .inv-label { flex: 1; display: flex; align-items: center; gap: 8px;
+    color: var(--d2-gold); font: 700 12px var(--d2-display);
+    letter-spacing: 0.14em; text-transform: uppercase; text-shadow: 0 1px 0 #000; }
+.inv-card .inv-label::after { content: ""; flex: 1; height: 1px;
+    background: linear-gradient(to right, var(--d2-line), transparent); }
+
+.inv-grid {
+    position: relative;
+    flex: none;
+    border: 1px solid #45361f;
+    border-radius: 0;
+    background-color: #0a0805;
+    background-image:
+        linear-gradient(to right, rgba(201, 168, 106, 0.10) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(201, 168, 106, 0.10) 1px, transparent 1px),
+        radial-gradient(100% 80% at 50% 0%, rgba(201, 168, 106, 0.07), transparent 70%);
+    background-size: var(--cell) var(--cell), var(--cell) var(--cell), 100% 100%;
+    box-shadow: inset 0 0 0 1px #000, inset 0 4px 18px rgba(0, 0, 0, 0.85);
+}
+.inv-grid::before {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    pointer-events: none;
+    background:
+        radial-gradient(circle at 3px 3px, #a98a4d 0 1.5px, #4d3a1c 2px, transparent 2.5px),
+        radial-gradient(circle at calc(100% - 3px) 3px, #a98a4d 0 1.5px, #4d3a1c 2px, transparent 2.5px),
+        radial-gradient(circle at 3px calc(100% - 3px), #a98a4d 0 1.5px, #4d3a1c 2px, transparent 2.5px),
+        radial-gradient(circle at calc(100% - 3px) calc(100% - 3px), #a98a4d 0 1.5px, #4d3a1c 2px, transparent 2.5px);
+}
+
+.inv-tile {
+    position: absolute;
+    box-sizing: border-box;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2px;
+    border: 1px solid rgba(201, 168, 106, 0.25);
+    border-radius: 0;
+    background: linear-gradient(160deg, rgba(60, 48, 28, 0.55), rgba(22, 17, 10, 0.9) 55%);
+    color: var(--d2-bone);
+    font: 400 10px/1 var(--d2-display);
+    cursor: default;
+    box-shadow: inset 0 1px 0 rgba(255, 230, 170, 0.08), inset 0 -1px 0 rgba(0, 0, 0, 0.6);
+}
+.inv-tile:hover { z-index: 2; border-color: var(--d2-gold);
+    box-shadow: inset 0 0 12px rgba(201, 168, 106, 0.25), 0 0 8px rgba(201, 168, 106, 0.25); }
+.inv-tile .item-icon,
+.inv-tile .item-sprite { width: 100%; height: 100%; object-fit: contain; }
+
+.inv-tile[data-rarity="unique"] { border-color: rgba(199, 179, 119, 0.6);
+    background: linear-gradient(160deg, rgba(199, 179, 119, 0.20), rgba(22, 17, 10, 0.92) 60%); }
+.inv-tile[data-rarity="set"] { border-color: rgba(74, 190, 74, 0.55);
+    background: linear-gradient(160deg, rgba(74, 190, 74, 0.16), rgba(22, 17, 10, 0.92) 60%); }
+.inv-tile[data-rarity="rare"] { border-color: rgba(230, 220, 100, 0.55);
+    background: linear-gradient(160deg, rgba(230, 220, 100, 0.14), rgba(22, 17, 10, 0.92) 60%); }
+.inv-tile[data-rarity="magic"] { border-color: rgba(139, 139, 255, 0.5);
+    background: linear-gradient(160deg, rgba(80, 80, 190, 0.20), rgba(22, 17, 10, 0.92) 60%); }
+.inv-tile[data-rarity="unique"] .item-icon { color: #c7b377; }
+.inv-tile[data-rarity="set"] .item-icon { color: #4abe4a; }
+.inv-tile[data-rarity="rare"] .item-icon { color: #e6dc64; }
+.inv-tile[data-rarity="magic"] .item-icon { color: #8b8bff; }
+
+.inv-tile-name {
+    position: absolute;
+    left: 2px;
+    right: 2px;
+    bottom: 1px;
+    padding: 2px 3px 1px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    background: linear-gradient(transparent, rgba(6, 4, 2, 0.92) 40%);
+    color: var(--d2-bone);
+    font: 400 10px/1.15 var(--d2-display);
+    text-shadow: 0 1px 0 #000;
+    pointer-events: none;
+}
+
+.inv-tabs { display: flex; flex-wrap: wrap; gap: 3px; }
+.inv-card .inv-tab {
+    min-height: 26px;
+    padding: 0 12px;
+    border: 1px solid #4d3c22;
+    border-radius: 0;
+    background: linear-gradient(#221a10, #120d07);
+    color: var(--d2-ash);
+    font: 700 10px var(--d2-display);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-shadow: 0 1px 0 #000;
+    box-shadow: inset 0 1px 0 rgba(255, 230, 170, 0.08);
+}
+.inv-card .inv-tab:hover { color: var(--d2-gold-hi); border-color: var(--d2-gold-dim); }
+.inv-card .inv-tab[aria-pressed="true"] {
+    border-color: #e0c184;
+    background: linear-gradient(#d8b877, #a57f3f);
+    color: #17110a;
+    text-shadow: 0 -1px 0 rgba(255, 255, 255, 0.25);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 0 10px rgba(201, 168, 106, 0.25);
+}
+
+.inv-card .act {
+    min-height: 26px;
+    padding: 0 12px;
+    border: 1px solid #5d4a29;
+    border-radius: 0;
+    background: linear-gradient(#2a2114, #14100a);
+    color: var(--d2-gold);
+    font: 700 10px var(--d2-display);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-shadow: 0 1px 0 #000;
+    box-shadow: inset 0 1px 0 rgba(255, 230, 170, 0.15), 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+.inv-card .act:hover:not(:disabled) {
+    border-color: var(--d2-gold-hi);
+    background: linear-gradient(#d8b877, #a57f3f);
+    color: #17110a;
+    text-shadow: 0 -1px 0 rgba(255, 255, 255, 0.3);
+}
+.inv-card button:disabled { opacity: 0.4; cursor: default; }
+.inv-card button:focus-visible { outline: 1px solid var(--d2-gold-hi); outline-offset: 2px; }
+
+.inv-held { margin: 0; padding: 7px 10px; border: 1px solid #7e1610; border-radius: 0;
+    background: linear-gradient(#3a0d09, #1d0604); color: #e6b3a6;
+    font: 700 11px var(--d2-display); letter-spacing: 0.06em; text-transform: uppercase;
+    box-shadow: inset 0 1px 0 rgba(255, 120, 90, 0.2); }
+.inv-status { margin: 0; color: var(--d2-ash); font: 400 12px var(--sans); }
+
+.inv-actions { display: flex; gap: 6px; }
+.inv-actions .act { flex: 1; min-height: 32px; font-size: 11px; }
+
+.inv-equipped { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 4px; margin: 0; }
+.inv-equip-row { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 5px 8px;
+    border: 1px solid #2e2414; background: linear-gradient(#191309, #0f0b06);
+    box-shadow: inset 0 1px 0 rgba(201, 168, 106, 0.07); }
+.inv-equip-row .item-icon { flex: none; width: 16px; height: 16px; color: #8c7a55; }
+.inv-equip-row .item-sprite { width: 16px; height: 16px; }
+.inv-card .inv-slot { flex: 0 0 62px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    color: #8c7a55; font: 700 9px var(--d2-display); letter-spacing: 0.12em; text-transform: uppercase; }
+.inv-equip-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font-size: 12px; color: var(--d2-bone); }
+
+.inv-tooltip { position: absolute; z-index: 10; max-width: 300px; padding: 8px 10px;
+    border: 1px solid var(--d2-gold-dim); border-radius: 0; background: rgba(7, 5, 3, 0.97);
+    color: var(--d2-bone); font: 400 12px/1.5 var(--sans);
+    box-shadow: 0 0 0 1px #000, 0 10px 24px rgba(0, 0, 0, 0.75), inset 0 0 26px rgba(201, 168, 106, 0.06);
+    pointer-events: none; }
+.inv-tip-name { margin-bottom: 5px; color: #e8e0cc;
+    font: 700 14px/1.2 var(--d2-display); letter-spacing: 0.03em; text-shadow: 0 1px 0 #000; }
+.inv-tooltip[data-rarity="unique"] .inv-tip-name { color: #c7b377; }
+.inv-tooltip[data-rarity="set"] .inv-tip-name { color: #4abe4a; }
+.inv-tooltip[data-rarity="rare"] .inv-tip-name { color: #e6dc64; }
+.inv-tooltip[data-rarity="magic"] .inv-tip-name { color: #8b8bff; }
+.inv-tooltip[data-rarity="rune"] .inv-tip-name,
+.inv-tooltip[data-rarity="runeword"] .inv-tip-name { color: #ffa800; }
+.inv-tip-line { color: #b9ac90; }
+
+.inv-empty { color: var(--d2-ash); font: italic 12px var(--d2-display); }
 `;
 	document.head.append(style);
 }
@@ -130,7 +302,14 @@ export function mountInventoryCard(mount: HTMLElement, host: InventoryHost): Inv
 
 	const root = el("section", "card inv-card");
 	root.dataset["kind"] = "inventory";
-	root.append(el("h2", undefined, "Inventory"));
+	const titlebar = el("div", "inv-titlebar");
+	titlebar.append(el("h2", undefined, "Inventory"));
+	const goldText = document.createTextNode("");
+	const gold = el("span", "inv-gold");
+	gold.title = "Gold carried";
+	gold.append(el("span", "inv-coin"), goldText);
+	titlebar.append(gold);
+	root.append(titlebar);
 	const body = el("div", "card-body");
 	root.append(body);
 
@@ -153,7 +332,7 @@ export function mountInventoryCard(mount: HTMLElement, host: InventoryHost): Inv
 
 	type Block = { root: HTMLElement; grid: HTMLElement; sort: HTMLButtonElement };
 	const gridBlock = (label: string, gridSize: GridSize, container: () => string): Block => {
-		const block = el("div", "inv-block");
+		const block = el("div", "inv-block inv-fit");
 		const head = el("div", "inv-head");
 		head.append(el("span", "inv-label", label));
 		const sort = el("button", "act", "Sort");
@@ -207,7 +386,13 @@ export function mountInventoryCard(mount: HTMLElement, host: InventoryHost): Inv
 	undoButton.addEventListener("click", () => void runUndo());
 	actions.append(sortAll, undoButton);
 
-	body.append(backpack.root, charms.root, stash.root, equippedBlock, actions);
+	const grids = el("div", "inv-row");
+	grids.append(backpack.root, charms.root);
+	const side = el("div", "inv-side");
+	side.append(equippedBlock, actions);
+	const lower = el("div", "inv-row");
+	lower.append(stash.root, side);
+	body.append(grids, lower);
 
 	function paintTabs(): void {
 		for (const button of tabButtons) {
@@ -251,6 +436,7 @@ export function mountInventoryCard(mount: HTMLElement, host: InventoryHost): Inv
 				.itemLines(item.id)
 				.then((data) => {
 					if (token !== hoverToken) return;
+					tooltip.dataset["rarity"] = item.rarity ?? "";
 					showTooltip(node, data?.name || item.name, data?.lines ?? []);
 				})
 				.catch(() => {});
@@ -274,7 +460,7 @@ export function mountInventoryCard(mount: HTMLElement, host: InventoryHost): Inv
 		const icon = itemIconSvg(item.base, item.type);
 		tile.append(icon);
 		swapInSprite(icon, item);
-		tile.append(el("span", "inv-tile-name", item.w * item.h > 1 ? item.name : item.name.slice(0, 1)));
+		if (item.w >= 2) tile.append(el("span", "inv-tile-name", item.name));
 		bindTooltip(tile, item);
 		return tile;
 	}
@@ -361,6 +547,7 @@ export function mountInventoryCard(mount: HTMLElement, host: InventoryHost): Inv
 
 	function render(snapshot: InventorySnapshot): void {
 		last = snapshot;
+		goldText.textContent = snapshot.gold.toLocaleString();
 		const before = capture();
 		held.hidden = snapshot.cursor === null;
 		held.textContent = snapshot.cursor

@@ -28,6 +28,11 @@ export default {
 			"src/mainview/fonts/IBMPlexMono-Medium.woff2":
 				"views/mainview/fonts/IBMPlexMono-Medium.woff2",
 			"src/mainview/fonts/OFL.txt": "views/mainview/fonts/OFL.txt",
+			"src/mainview/fonts/Almendra-Regular.woff2":
+				"views/mainview/fonts/Almendra-Regular.woff2",
+			"src/mainview/fonts/Almendra-Bold.woff2":
+				"views/mainview/fonts/Almendra-Bold.woff2",
+			"src/mainview/fonts/OFL-Almendra.txt": "views/mainview/fonts/OFL-Almendra.txt",
 			"src/mainview/assets/tray.png": "views/assets/tray.png",
 			"fixtures/*.json": "fixtures",
 		},
