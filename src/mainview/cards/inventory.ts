@@ -35,6 +35,8 @@ export type InventoryHost = {
 	undo: () => Promise<SortOutcome | null>;
 	/** The game's own tooltip lines for one item. */
 	itemLines: (id: string) => Promise<{ name: string; lines: string[] } | null>;
+	/** The game's own item art for a name/base, as a data URI. */
+	sprite?: (name: string | null, base: string | null) => Promise<string | null>;
 	/** The stop latch: no action and no animation while set. */
 	stopped: () => boolean;
 };
@@ -78,6 +80,7 @@ function ensureStyles(): void {
     font: 400 9px/1.1 var(--sans); cursor: default; display: flex; align-items: flex-start; gap: 2px; }
 .inv-tile:hover { border-color: var(--accent); z-index: 2; }
 .inv-tile .item-icon { flex: none; width: 14px; height: 14px; }
+.inv-tile .item-sprite { width: 14px; height: 14px; }
 .inv-tile[data-rarity="unique"] { border-color: var(--wait); }
 .inv-tile[data-rarity="unique"] .item-icon { color: var(--wait); }
 .inv-tile[data-rarity="set"] { border-color: var(--ok); }
@@ -100,6 +103,7 @@ function ensureStyles(): void {
 .inv-equipped { display: flex; flex-direction: column; gap: 2px; margin: 0; }
 .inv-equip-row { display: flex; align-items: center; gap: 8px; font-size: 12px; }
 .inv-equip-row .item-icon { flex: none; width: 14px; height: 14px; color: var(--muted); }
+.inv-equip-row .item-sprite { width: 14px; height: 14px; }
 .inv-slot { flex: 0 0 72px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .inv-equip-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .inv-tooltip { position: absolute; z-index: 10; max-width: 240px; padding: 8px 10px;
@@ -267,10 +271,27 @@ export function mountInventoryCard(mount: HTMLElement, host: InventoryHost): Inv
 		tile.style.width = `${item.w * CELL}px`;
 		tile.style.height = `${item.h * CELL}px`;
 		tile.setAttribute("aria-label", item.name);
-		tile.append(itemIconSvg(item.base, item.type));
+		const icon = itemIconSvg(item.base, item.type);
+		tile.append(icon);
+		swapInSprite(icon, item);
 		tile.append(el("span", "inv-tile-name", item.w * item.h > 1 ? item.name : item.name.slice(0, 1)));
 		bindTooltip(tile, item);
 		return tile;
+	}
+
+	/** Replace a drawn glyph with the game's own art once it arrives. */
+	function swapInSprite(icon: SVGElement, item: InventoryItem): void {
+		if (!host.sprite) return;
+		void host
+			.sprite(item.name, item.base)
+			.then((uri) => {
+				if (!uri || !icon.isConnected) return;
+				const img = el("img", "item-sprite");
+				img.src = uri;
+				img.alt = "";
+				icon.replaceWith(img);
+			})
+			.catch(() => {});
 	}
 
 	function fillGrid(grid: HTMLElement, items: InventoryItem[]): void {
@@ -293,7 +314,9 @@ export function mountInventoryCard(mount: HTMLElement, host: InventoryHost): Inv
 		for (const [slot, item] of entries) {
 			const row = el("div", "inv-equip-row");
 			row.append(el("span", "inv-slot", slot));
-			row.append(itemIconSvg(item.base, item.type));
+			const icon = itemIconSvg(item.base, item.type);
+			row.append(icon);
+			swapInSprite(icon, item);
 			const name = el("span", "inv-equip-name", item.name);
 			bindTooltip(name, item);
 			row.append(name);

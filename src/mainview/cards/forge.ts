@@ -29,6 +29,8 @@ export type ForgeCardBridge = {
 	attach?: () => Promise<void> | void;
 	/** Optional BiS scores per line key (or line text) for the keep suggestion. */
 	bis?: Record<string, number>;
+	/** The game's own item art for a name/base, as a data URI. */
+	sprite?: (name: string | null, base: string | null) => Promise<string | null>;
 };
 
 export type ForgeCard = {
@@ -111,6 +113,7 @@ const STYLES = `.forge-card { display: flex; flex-direction: column; min-height:
 .forge-icon { display: grid; place-items: center; flex: 0 0 var(--cell); width: var(--cell);
   height: var(--cell); border-right: 1px solid var(--line); color: var(--muted); }
 .forge-icon .item-icon { width: 16px; height: 16px; }
+.forge-icon .item-sprite { width: 16px; height: 16px; }
 .forge-icon.rarity-unique { color: var(--boon); }
 .forge-icon.rarity-rare { color: var(--wait); }
 .forge-icon.rarity-set { color: var(--ok); }
@@ -443,14 +446,28 @@ export function createForgeCard(bridge: ForgeCardBridge): ForgeCard {
 		paint();
 	}
 
-	function iconFor(
-		rarity: string | null,
-		base: string | null,
-		type: string | null = null,
-	): HTMLElement {
-		const cell = el("span", `forge-icon rarity-${rarityOf(rarity)}`);
+	type IconItem = { name: string; base: string | null; type: string | null; rarity: string | null };
+
+	/**
+	 * The 28 px item cell: the drawn category glyph at once, replaced by the
+	 * game's own art when the (non-blocking) sprite request answers.
+	 */
+	function iconFor(item: IconItem | null): HTMLElement {
+		const cell = el("span", `forge-icon rarity-${rarityOf(item?.rarity ?? null)}`);
 		cell.setAttribute("aria-hidden", "true");
-		cell.append(itemIconSvg(base, type));
+		cell.append(itemIconSvg(item?.base ?? null, item?.type ?? null));
+		if (item && bridge.sprite) {
+			void bridge
+				.sprite(item.name, item.base)
+				.then((uri) => {
+					if (!uri) return;
+					const img = el("img", "item-sprite");
+					img.src = uri;
+					img.alt = "";
+					cell.replaceChildren(img);
+				})
+				.catch(() => {});
+		}
 		return cell;
 	}
 
@@ -495,7 +512,7 @@ export function createForgeCard(bridge: ForgeCardBridge): ForgeCard {
 			row.dataset["forgeFocus"] = `item:${item.id}`;
 			row.setAttribute("aria-pressed", String(item.id === selected));
 			if (item.id === selected) row.classList.add("is-selected");
-			row.append(iconFor(item.rarity, item.base, item.type));
+			row.append(iconFor(item));
 			const name = el("span", "forge-item-name", item.name);
 			name.title = item.name;
 			row.append(name);
@@ -664,13 +681,7 @@ export function createForgeCard(bridge: ForgeCardBridge): ForgeCard {
 		const state = view;
 		const item = selectedItem();
 		const header = el("div", "forge-bench-head");
-		header.append(
-			iconFor(
-				item?.rarity ?? state.item?.rarity ?? null,
-				item?.base ?? state.item?.base ?? null,
-				item?.type ?? state.item?.type ?? null,
-			),
-		);
+		header.append(iconFor(item ?? state.item ?? null));
 		const title = el("div", "forge-bench-title");
 		title.append(el("div", "forge-bench-name", item?.name ?? state.item?.name ?? ""));
 		const sub = [

@@ -1,4 +1,5 @@
 import { existsSync } from "node:fs";
+import { homedir } from "node:os";
 import { join } from "node:path";
 
 import Electrobun, {
@@ -49,6 +50,7 @@ import { pickLevelUp } from "./levelup";
 import { notify } from "./notify";
 import { SettingsStore } from "./settings";
 import { pickBoon, startSiege } from "./siege";
+import { gameDataDir, SpriteTable } from "./sprites";
 import { beginGameAction, goHome, returnToTown, saveAndExit } from "./town";
 import { checkForUpdate, installQuitVeto, localVersion, setQuitWatcher } from "./update";
 import { Watcher } from "./watcher";
@@ -77,6 +79,15 @@ try {
 }
 const footprints = new FootprintTable(fixtures?.footprints ?? null);
 setCraftData((fixtures?.craftdata as CraftData | undefined) ?? null);
+
+// The user's own install supplies item art at runtime; nothing ships here.
+const sprites = new SpriteTable(
+	gameDataDir(
+		process.platform,
+		homedir(),
+		process.env["APPDATA"] ?? join(homedir(), "AppData", "Roaming"),
+	),
+);
 
 // Shell state. The attached game and watcher feed these fields; without a
 // game the shell renders the detached state.
@@ -571,6 +582,9 @@ const rpc = BrowserView.defineRPC<ShellRPC>({
 			inventorySort: ({ container }) => sortInventory(container),
 			inventoryUndo: () => undoInventory(),
 			itemLines: ({ id }) => (game ? itemLines(game, id) : null),
+			itemSprite: ({ name, base }) => ({
+				uri: sprites.spriteFor(name ?? null, base ?? null),
+			}),
 			craftRead: () => (game ? craftView(game, settings.get().craftQueue) : null),
 			craftAct: ({ step }) =>
 				game ? craftAct(game, step) : { ok: false, error: "not attached to the game" },

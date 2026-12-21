@@ -55,6 +55,11 @@ export type ShellRPC = {
 			inventorySort: { params: { container: string }; response: SortOutcome | null };
 			inventoryUndo: { params: undefined; response: SortOutcome | null };
 			itemLines: { params: { id: string }; response: ItemLines | null };
+			/** The game's own item art, as a data URI (null when unavailable). */
+			itemSprite: {
+				params: { name?: string | null; base?: string | null };
+				response: { uri: string | null };
+			};
 			/** The Craft card's live view (queue entry, seed, offer, plan). */
 			craftRead: { params: undefined; response: CraftView | null };
 			/** One craft action: pick, reroll, raise or leave. */

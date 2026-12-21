@@ -118,6 +118,16 @@ h2 {
     height: 16px;
 }
 
+/* Real item art from the user's install; never shipped with the app */
+.item-sprite {
+    display: block;
+    flex: none;
+    width: 16px;
+    height: 16px;
+    object-fit: contain;
+    image-rendering: pixelated;
+}
+
 /* Top bar */
 
 .topbar {

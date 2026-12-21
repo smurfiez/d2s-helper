@@ -299,6 +299,11 @@ const forgeCard = createForgeCard({
 		),
 	stopped: () => stopped,
 	attached: () => current?.attached ?? false,
+	sprite: async (name, base) =>
+		rpc.request
+			.itemSprite({ name, base })
+			.then((answer) => answer.uri)
+			.catch(() => null),
 });
 
 const inventoryCard = mountInventoryCard(bagMount, {
@@ -306,6 +311,11 @@ const inventoryCard = mountInventoryCard(bagMount, {
 	sort: async (container) => rpc.request.inventorySort({ container }).catch(() => null),
 	undo: async () => rpc.request.inventoryUndo().catch(() => null),
 	itemLines: async (id) => rpc.request.itemLines({ id }).catch(() => null),
+	sprite: async (name, base) =>
+		rpc.request
+			.itemSprite({ name, base })
+			.then((answer) => answer.uri)
+			.catch(() => null),
 	stopped: () => stopped,
 });
 
