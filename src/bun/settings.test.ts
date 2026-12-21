@@ -116,3 +116,14 @@ test("a store without explicit defaults uses the platform defaults", () => {
 		rmSync(dir, { recursive: true, force: true });
 	}
 });
+
+test("town is a valid advance policy and persists", () => {
+	const dir = tempDir();
+	try {
+		const store = new SettingsStore(dir, DEFAULTS);
+		expect(store.update({ advancePolicy: "town" }).advancePolicy).toBe("town");
+		expect(new SettingsStore(dir, DEFAULTS).get().advancePolicy).toBe("town");
+	} finally {
+		rmSync(dir, { recursive: true, force: true });
+	}
+});

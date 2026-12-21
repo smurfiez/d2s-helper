@@ -114,10 +114,31 @@ function presses(f: FakeCDP): any[] {
 	);
 }
 
-test("portalIndexFor picks next or replay, never home", () => {
+test("portalIndexFor picks next, replay or home by policy", () => {
 	expect(portalIndexFor(["home", "next", "replay"], "next")).toBe(1);
 	expect(portalIndexFor(["home", "next", "replay"], "repeat")).toBe(2);
+	expect(portalIndexFor(["home", "next", "replay"], "town")).toBe(0);
 	expect(portalIndexFor(["home", "replay"], "next")).toBeNull();
+	expect(portalIndexFor(["next", "replay"], "town")).toBeNull();
+});
+
+test("the town policy presses home with explicit permission", async () => {
+	let t = 0;
+	const { f, watcher } = await setup(
+		{ advance: CLEARING, armed: 0 },
+		{ now: () => t, policy: "town" },
+	);
+	t = 60_000;
+	await watcher.tick();
+	const pressed = presses(f);
+	// Arm and confirm only happen because home was passed explicitly.
+	expect(pressed).toHaveLength(2);
+	expect(pressed[0]?.params).toMatchObject({
+		// world (10,10) at scale 2 + layer offset, clamped to the 30px margin.
+		x: 30,
+		y: 30,
+		button: "left",
+	});
 });
 
 test("advance waits out the 4.5s guard", async () => {

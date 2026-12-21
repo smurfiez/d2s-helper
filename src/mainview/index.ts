@@ -22,7 +22,6 @@ import { createForgeCard } from "./cards/forge";
 import { mountInventoryCard } from "./cards/inventory";
 import { renderLevelUpCard } from "./cards/levelup";
 import { renderSiegeBoonCard, renderSiegeControls, renderSiegeDoorCard } from "./cards/siege";
-import { renderTownCard } from "./cards/town";
 
 const byId = <T extends HTMLElement>(id: string): T => {
 	const node = document.getElementById(id);
@@ -34,6 +33,7 @@ const pill = byId<HTMLSpanElement>("pill");
 const pillText = byId<HTMLSpanElement>("pill-text");
 const launchBtn = byId<HTMLButtonElement>("launch");
 const relaunchBtn = byId<HTMLButtonElement>("relaunch");
+const saveExitBtn = byId<HTMLButtonElement>("save-exit");
 const updateChip = byId<HTMLSpanElement>("update");
 const updateText = byId<HTMLSpanElement>("update-text");
 const pinBtn = byId<HTMLButtonElement>("pin");
@@ -50,7 +50,6 @@ const forgeMount = byId<HTMLElement>("forge-mount");
 const craftMount = byId<HTMLElement>("craft-mount");
 const siegeMount = byId<HTMLElement>("siege-mount");
 const bagMount = byId<HTMLElement>("bag-mount");
-const townMount = byId<HTMLElement>("town-mount");
 
 const TOGGLE_LABEL: Record<Toggle, string> = {
 	advance: "Advance tiers",
@@ -122,6 +121,9 @@ function render(snapshot: Snapshot): void {
 	// or when a running game keeps refusing to attach (the way out).
 	launchBtn.hidden = snapshot.attached || snapshot.gameRunning;
 	relaunchBtn.hidden = !snapshot.attached && !attachFailed;
+	// Save & Exit only means something while attached.
+	saveExitBtn.disabled = !snapshot.attached;
+	if (!snapshot.attached) disarmSaveExit();
 
 	document.querySelectorAll<HTMLButtonElement>("button[data-policy]").forEach((button) => {
 		button.setAttribute(
@@ -333,8 +335,6 @@ const inventoryCard = mountInventoryCard(bagMount, {
 	stopped: () => stopped,
 });
 
-const townCard = renderTownCard((action) => void act(action));
-
 const craftCard = mountCraftCard(craftMount, {
 	view: async () => rpc.request.craftRead().catch(() => null),
 	queue: () => current?.settings.craftQueue ?? [],
@@ -357,7 +357,6 @@ const craftCard = mountCraftCard(craftMount, {
 });
 
 forgeMount.append(forgeCard.root);
-townMount.append(townCard);
 
 function renderSiege(snapshot: Snapshot): void {
 	const key = `${snapshot.settings.toggles.siegeAuto}|${snapshot.settings.siegePrefs.doors.join(",")}`;
@@ -502,6 +501,34 @@ quitGameBtn.addEventListener("click", async () => {
 
 stopBtn.addEventListener("click", () => {
 	void setStopped(!stopped);
+});
+
+// Save & Exit is destructive: the first press arms it for four seconds, the
+// second one dispatches.
+let saveArmed = false;
+let saveTimer: ReturnType<typeof setTimeout> | undefined;
+
+function disarmSaveExit(): void {
+	saveArmed = false;
+	saveExitBtn.textContent = "Save & Exit";
+	saveExitBtn.setAttribute("aria-pressed", "false");
+	if (saveTimer) {
+		clearTimeout(saveTimer);
+		saveTimer = undefined;
+	}
+}
+
+saveExitBtn.addEventListener("click", () => {
+	if (!saveArmed) {
+		saveArmed = true;
+		saveExitBtn.textContent = "Confirm save & exit";
+		saveExitBtn.setAttribute("aria-pressed", "true");
+		if (saveTimer) clearTimeout(saveTimer);
+		saveTimer = setTimeout(disarmSaveExit, 4000);
+		return;
+	}
+	disarmSaveExit();
+	void act({ kind: "game-api", name: "saveAndExit" });
 });
 
 checkUpdatesBtn.addEventListener("click", async () => {

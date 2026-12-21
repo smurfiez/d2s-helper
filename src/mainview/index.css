@@ -251,6 +251,31 @@ h2 {
     cursor: default;
 }
 
+.save-exit {
+    flex: none;
+    height: 30px;
+    padding: 0 14px;
+    border: 1px solid var(--danger);
+    border-radius: 10px;
+    background: transparent;
+    color: var(--danger);
+    font: 600 13px var(--sans);
+}
+
+.save-exit:hover:not(:disabled) {
+    background: #fbeeec;
+}
+
+.save-exit[aria-pressed="true"] {
+    background: var(--danger);
+    color: #ffffff;
+}
+
+.save-exit:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
 .chip {
     display: inline-flex;
     align-items: center;
@@ -512,8 +537,7 @@ h2 {
 #forge-mount,
 #craft-mount,
 #siege-mount,
-#bag-mount,
-#town-mount {
+#bag-mount {
     display: flex;
     flex-direction: column;
     gap: 12px;
@@ -522,8 +546,7 @@ h2 {
 #forge-mount > *,
 #craft-mount > *,
 #siege-mount > *,
-#bag-mount > *,
-#town-mount > * {
+#bag-mount > * {
     border-radius: 12px;
 }
 

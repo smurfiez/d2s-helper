@@ -9,7 +9,7 @@ import { join } from "node:path";
 // a crash never leaves a half-written settings.json behind.
 
 export type Toggle = "advance" | "siegeAuto" | "craftQueue" | "levelUpNotify";
-export type AdvancePolicy = "next" | "repeat";
+export type AdvancePolicy = "next" | "repeat" | "town";
 export type Door = "cow" | "thief";
 
 export type CraftQueueEntry = {
@@ -133,7 +133,10 @@ function parseSettings(raw: unknown, base: Settings): Settings {
 				: base.cdpPort,
 		gamePath: gamePath === null || typeof gamePath === "string" ? gamePath : base.gamePath,
 		profileDir: profileDir === null || typeof profileDir === "string" ? profileDir : base.profileDir,
-		advancePolicy: advancePolicy === "next" || advancePolicy === "repeat" ? advancePolicy : base.advancePolicy,
+		advancePolicy:
+			advancePolicy === "next" || advancePolicy === "repeat" || advancePolicy === "town"
+				? advancePolicy
+				: base.advancePolicy,
 		toggles: mergeToggles(base.toggles, raw["toggles"]),
 		siegePrefs: { doors: mergeDoors(base.siegePrefs.doors, raw["siegePrefs"]) },
 		forgeKeep: mergeForgeKeep(raw["forgeKeep"]) ?? clone(base.forgeKeep),

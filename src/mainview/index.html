@@ -142,6 +142,7 @@
             <svg class="icon icon-lg" aria-hidden="true"><use href="#icon-relaunch"></use></svg>
             Relaunch
         </button>
+        <button id="save-exit" class="save-exit" type="button" aria-pressed="false" disabled>Save &amp; Exit</button>
         <span class="chip" id="update" hidden>
             <svg class="icon" aria-hidden="true"><use href="#icon-update"></use></svg>
             <span id="update-text"></span>
@@ -177,10 +178,6 @@
                 <svg class="icon" aria-hidden="true"><use href="#icon-bag"></use></svg>
                 <span class="nav-label">Bag</span>
             </button>
-            <button type="button" data-page="town" aria-label="Town" aria-pressed="false">
-                <svg class="icon" aria-hidden="true"><use href="#icon-town"></use></svg>
-                <span class="nav-label">Town</span>
-            </button>
             <button type="button" data-page="config" aria-label="Config" aria-pressed="false">
                 <svg class="icon" aria-hidden="true"><use href="#icon-config"></use></svg>
                 <span class="nav-label">Config</span>
@@ -198,6 +195,7 @@
                     <div class="seg" aria-label="Portal policy">
                         <button type="button" data-policy="next" aria-pressed="true">Next tier</button>
                         <button type="button" data-policy="repeat" aria-pressed="false">Same tier</button>
+                        <button type="button" data-policy="town" aria-pressed="false">Return to town</button>
                     </div>
                 </div>
             </section>
@@ -222,11 +220,6 @@
                 <div id="bag-mount"></div>
             </section>
 
-            <section class="page" data-page="town" hidden>
-                <h1>Town</h1>
-                <div id="town-mount"></div>
-            </section>
-
             <section class="page" data-page="config" hidden>
                 <h1>Config</h1>
                 <div class="config-grid">
@@ -242,6 +235,7 @@
                         <div class="seg" aria-label="Portal policy">
                             <button type="button" data-policy="next" aria-pressed="true">Next tier</button>
                             <button type="button" data-policy="repeat" aria-pressed="false">Same tier</button>
+                            <button type="button" data-policy="town" aria-pressed="false">Return to town</button>
                         </div>
                     </section>
                     <section class="setting">

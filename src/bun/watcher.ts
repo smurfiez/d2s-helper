@@ -26,12 +26,15 @@ const DEFAULT_INTERVAL_MS = 1000;
 
 /**
  * Which exit to press for a policy: "next" takes the next tier, "repeat"
- * replays the cleared one. Index 0 is the town portal (home), so a match
- * there counts as no match: the watcher never travels home by accident.
+ * replays the cleared one, "town" returns home. Home (index 0) is allowed for
+ * "town" only, so the watcher never travels home by accident. A missing way
+ * is null.
  */
 export function portalIndexFor(ways: string[], policy: AdvancePolicy): number | null {
-	const wanted = policy === "repeat" ? "replay" : "next";
+	const wanted = policy === "repeat" ? "replay" : policy === "town" ? "home" : "next";
 	const index = ways.indexOf(wanted);
+	if (index < 0) return null;
+	if (policy === "town") return index;
 	return index > 0 ? index : null;
 }
 
@@ -227,7 +230,9 @@ export class Watcher {
 			if (!portal) return;
 
 			this.lastPressAt = this.now();
-			const result = await clickExit(this.game, portal.x, portal.y, index);
+			const result = await clickExit(this.game, portal.x, portal.y, index, {
+				explicitHome: settings.advancePolicy === "town" && index === 0,
+			});
 			this.audit.record({ at: this.now(), action: "input:clickExit", result });
 		} finally {
 			release();
