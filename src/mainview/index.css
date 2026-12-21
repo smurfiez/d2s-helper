@@ -186,6 +186,10 @@ h2 {
     font-size: 11px;
 }
 
+.chip[hidden] {
+    display: none;
+}
+
 .icon-btn {
     display: inline-grid;
     place-items: center;
