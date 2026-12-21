@@ -272,6 +272,8 @@ export async function driveToCamp(game: Game, opts: DriveOptions = {}): Promise<
 		const scale = front.map?.scale ?? 1;
 		const offX = front.map?.offX ?? 0;
 		const offY = front.map?.offY ?? 0;
+		// A camp menu press is a single press with no walk goal, like a portal.
+		guard({ kind: "input", name: "pressPortal" });
 		await game.press(
 			(entry.x + entry.width / 2) * scale + offX,
 			(entry.y + entry.height / 2) * scale + offY,
