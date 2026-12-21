@@ -587,6 +587,28 @@ h2 {
     font-size: 12px;
 }
 
+.check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 32px;
+    color: var(--ink);
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.check input {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: var(--accent);
+}
+
+.check input:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
 .btn {
     padding: 7px 14px;
     border: 1px solid var(--line);

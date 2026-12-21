@@ -42,6 +42,7 @@ const queueEl = byId<HTMLElement>("queue");
 const nav = byId<HTMLElement>("nav");
 const stopBtn = byId<HTMLButtonElement>("stop");
 const buildStamp = byId<HTMLElement>("build-stamp");
+const appVersion = byId<HTMLElement>("app-version");
 const updateStatus = byId<HTMLElement>("update-status");
 const checkUpdatesBtn = byId<HTMLButtonElement>("check-updates");
 const quitGameBtn = byId<HTMLButtonElement>("quit-game");
@@ -103,19 +104,24 @@ function render(snapshot: Snapshot): void {
 	stopBtn.title = stopped ? "Release the stop latch" : "Latch the watcher";
 	pinBtn.setAttribute("aria-pressed", String(snapshot.settings.alwaysOnTop));
 
+	const attachFailed = !snapshot.attached && snapshot.attachError !== null;
 	pill.classList.toggle("is-live", snapshot.attached && !stopped);
 	pill.classList.toggle("is-stopped", stopped);
+	pill.classList.toggle("is-error", attachFailed || flashMessage !== null);
+	pill.title = attachFailed ? (snapshot.attachError ?? "") : "";
 	pillText.textContent =
 		flashMessage ??
 		(stopped
 			? "Stopped"
 			: snapshot.attached
 				? `Connected · ${roman(snapshot.act)}·${snapshot.tier ?? "?"}`
-				: "Not connected");
-	// Launch only when nothing answers on the CDP port; Relaunch only when
-	// attached. A running game with no attachment just attaches itself.
+				: attachFailed
+					? "Attach failed"
+					: "Not connected");
+	// Launch only when nothing answers on the CDP port. Relaunch when attached,
+	// or when a running game keeps refusing to attach (the way out).
 	launchBtn.hidden = snapshot.attached || snapshot.gameRunning;
-	relaunchBtn.hidden = !snapshot.attached;
+	relaunchBtn.hidden = !snapshot.attached && !attachFailed;
 
 	document.querySelectorAll<HTMLButtonElement>("button[data-policy]").forEach((button) => {
 		button.setAttribute(
@@ -128,6 +134,13 @@ function render(snapshot: Snapshot): void {
 		const on = snapshot.settings.toggles[toggle];
 		button.setAttribute("aria-pressed", String(on));
 		button.textContent = `${TOGGLE_LABEL[toggle]} · ${on ? "on" : "off"}`;
+	});
+	const doors = snapshot.settings.siegePrefs.doors;
+	document.querySelectorAll<HTMLInputElement>("input[data-door]").forEach((box) => {
+		const door = box.dataset["door"] as "cow" | "thief";
+		box.checked = doors.includes(door);
+		// The last selected door cannot be unchecked.
+		box.disabled = doors.length === 1 && doors[0] === door;
 	});
 
 	if (snapshot.update?.available) {
@@ -148,6 +161,7 @@ function render(snapshot: Snapshot): void {
 	buildStamp.textContent = snapshot.stampMismatch
 		? `${snapshot.gameBuild ?? "fixtures"} · stamp mismatch`
 		: (snapshot.gameBuild ?? "fixtures -");
+	appVersion.textContent = `d2-lite ${snapshot.appVersion ?? "dev"}`;
 
 	renderQueue(snapshot.queue);
 	renderLog(snapshot.log);
@@ -358,6 +372,7 @@ function renderSiege(snapshot: Snapshot): void {
 			{
 				act: (action) => void act(action),
 				toggleAuto: (on) => void setToggle("siegeAuto", on),
+				setDoorPrefs: (doors) => void setSiegePrefs(doors),
 			},
 		),
 	);
@@ -417,6 +432,13 @@ async function setToggle(
 async function setAdvancePolicy(policy: AdvancePolicy): Promise<void> {
 	const result: ActionResult = await rpc.request
 		.setAdvancePolicy({ policy })
+		.catch((error: unknown) => ({ ok: false as const, error: String(error) }));
+	if (!result.ok) flash(result.error);
+}
+
+async function setSiegePrefs(doors: ("cow" | "thief")[]): Promise<void> {
+	const result: ActionResult = await rpc.request
+		.setSiegePrefs({ doors })
 		.catch((error: unknown) => ({ ok: false as const, error: String(error) }));
 	if (!result.ok) flash(result.error);
 }
@@ -512,6 +534,21 @@ document.querySelectorAll<HTMLButtonElement>("button[data-toggle]").forEach((but
 	button.addEventListener("click", () => {
 		const toggle = button.dataset["toggle"] as Toggle;
 		void setToggle(toggle, !(current?.settings.toggles[toggle] ?? false));
+	});
+});
+
+const doorBoxes = Array.from(document.querySelectorAll<HTMLInputElement>("input[data-door]"));
+doorBoxes.forEach((box) => {
+	box.addEventListener("change", () => {
+		const doors = doorBoxes
+			.filter((input) => input.checked)
+			.map((input) => input.dataset["door"] as "cow" | "thief");
+		// Never leave the watcher with no door to chase.
+		if (doors.length === 0) {
+			box.checked = true;
+			return;
+		}
+		void setSiegePrefs(doors);
 	});
 });
 

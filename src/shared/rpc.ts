@@ -39,6 +39,11 @@ export type ShellRPC = {
 			setToggle: { params: ToggleRequest; response: ActionResult };
 			setAdvancePolicy: { params: { policy: AdvancePolicy }; response: ActionResult };
 			setStopped: { params: StopRequest; response: ActionResult };
+			/** Persist the siege door preference order. */
+			setSiegePrefs: {
+				params: { doors: ("cow" | "thief")[] };
+				response: ActionResult;
+			};
 			/** Compact (unmaximize + small) or expanded (maximize) window. */
 			setWindowMode: { params: { mode: WindowMode }; response: ActionResult };
 			/** Ask the release host for an update; the result lands in Snapshot.update. */

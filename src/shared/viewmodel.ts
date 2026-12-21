@@ -26,6 +26,10 @@ export type Snapshot = {
 	stopped: boolean;
 	/** The last update check, or null before one ran. */
 	update: { available: boolean; version?: string } | null;
+	/** The packaged app version, or null before it resolves / in dev. */
+	appVersion: string | null;
+	/** The last attach error once attaching keeps failing, else null. */
+	attachError: string | null;
 	settings: Settings;
 };
 

@@ -103,6 +103,8 @@ const state = {
 	queue: [] as QueueCard[],
 	stopped: false,
 	update: null as Snapshot["update"],
+	appVersion: null as Snapshot["appVersion"],
+	attachError: null as Snapshot["attachError"],
 };
 
 let game: Game | null = null;
@@ -520,6 +522,7 @@ async function quitGame(): Promise<ActionResult> {
 /** While detached, probe the CDP port and attach when the game answers. */
 function watchForGame(): void {
 	let probing = false;
+	let failures = 0;
 	const pass = (): void => {
 		if (probing) return;
 		probing = true;
@@ -535,11 +538,29 @@ function watchForGame(): void {
 				const open = await probePort();
 				if (open !== state.gameRunning) {
 					state.gameRunning = open;
+					if (!open) {
+						// No game: clear the attach dead-end display.
+						failures = 0;
+						state.attachError = null;
+					}
 					pushSnapshot();
 				}
-				if (open && !attaching) {
-					// A game still loading may refuse; the next probe retries.
-					await attachOnce().catch(() => {});
+				if (!open || attaching) return;
+				try {
+					await attachOnce();
+					failures = 0;
+					if (state.attachError) {
+						state.attachError = null;
+						pushSnapshot();
+					}
+				} catch (error) {
+					// Keep retrying every 2 s, but after three misses surface the
+					// error and a Relaunch path instead of a dead pill.
+					failures += 1;
+					if (failures >= 3) {
+						state.attachError = message(error);
+						pushSnapshot();
+					}
 				}
 			} finally {
 				probing = false;
@@ -564,6 +585,17 @@ const rpc = BrowserView.defineRPC<ShellRPC>({
 				return ok();
 			},
 			setStopped: (request) => setStopped(request),
+			setSiegePrefs: ({ doors }) => {
+				const valid = doors.filter(
+					(door): door is "cow" | "thief" => door === "cow" || door === "thief",
+				);
+				if (valid.length !== doors.length || valid.length === 0) {
+					return fail("doors must be a non-empty list of cow or thief");
+				}
+				settings.update({ siegePrefs: { doors: valid } });
+				pushSnapshot();
+				return ok();
+			},
 			setWindowMode: ({ mode }) => {
 				if (mode === "compact") {
 					mainWindow.unmaximize();
@@ -678,7 +710,9 @@ paintTray();
 
 void localVersion().then((value) => {
 	version = value;
+	state.appVersion = value;
 	paintTray();
+	pushSnapshot();
 });
 
 installQuitVeto(Electrobun.events);
