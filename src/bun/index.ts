@@ -23,7 +23,7 @@ import type {
 import type { MoveCommand } from "../shared/sortplan";
 import { windowSizeFor, type QueueCard, type Snapshot } from "../shared/viewmodel";
 import { AuditLog } from "./audit";
-import { CDP } from "./cdp";
+import { CDP, CDPError } from "./cdp";
 import { loadFixtures, type Fixtures } from "./fixtures";
 import {
 	craftAct,
@@ -34,7 +34,7 @@ import {
 	setCraftData,
 } from "./craft";
 import { forge, forgeItems, forgeState, forgeTarget, type ForgeAct } from "./forge";
-import { Game } from "./game";
+import { Game, NotAttached } from "./game";
 import {
 	inventory,
 	inventoryAct,
@@ -44,6 +44,7 @@ import {
 	type SortOutcome,
 } from "./inventory";
 import { clickExit, pressPortal } from "./input";
+import { Launcher } from "./launch";
 import { pickLevelUp } from "./levelup";
 import { notify } from "./notify";
 import { SettingsStore } from "./settings";
@@ -81,6 +82,7 @@ setCraftData((fixtures?.craftdata as CraftData | undefined) ?? null);
 // game the shell renders the detached state.
 const state = {
 	attached: false,
+	gameRunning: false,
 	gameBuild: null as string | null,
 	stampMismatch: false,
 	act: null as number | null,
@@ -93,6 +95,8 @@ const state = {
 };
 
 let game: Game | null = null;
+let connection: CDP | null = null;
+let unsubscribeClose: (() => void) | null = null;
 let watcher: Watcher | null = null;
 let lastUndo: MoveCommand[] = [];
 let attaching: Promise<void> | null = null;
@@ -106,7 +110,11 @@ function snapshot(): Snapshot {
 }
 
 function pushSnapshot(): void {
-	rpc.send.snapshot(snapshot());
+	try {
+		rpc.send.snapshot(snapshot());
+	} catch {
+		// The view is going away (quit); the snapshot is not needed.
+	}
 }
 
 function message(error: unknown): string {
@@ -134,15 +142,17 @@ async function attach(): Promise<void> {
 		pushSnapshot();
 		return;
 	}
-	const connection = await CDP.connect(settings.get().cdpPort);
+	const link = await CDP.connect(settings.get().cdpPort);
 	let attached: Game;
 	try {
-		attached = new Game(connection);
+		attached = new Game(link);
 		await attached.attach();
 	} catch (error) {
-		connection.close();
+		link.close();
 		throw error;
 	}
+	connection = link;
+	unsubscribeClose = link.onClose(() => gameLost("game connection closed"));
 	game = attached;
 	const linked = new Watcher({
 		game: attached,
@@ -165,8 +175,34 @@ async function attach(): Promise<void> {
 	if (state.stopped) linked.stop("stopped");
 	else linked.start();
 	state.attached = true;
+	state.gameRunning = true;
 	pushSnapshot();
 	startStateSync();
+}
+
+/** The CDP link died (game quit, restarted or the page reloaded). */
+function gameLost(reason: string): void {
+	if (!game && !connection) return;
+	unsubscribeClose?.();
+	unsubscribeClose = null;
+	connection = null;
+	watcher?.stop(reason);
+	watcher = null;
+	setQuitWatcher(null);
+	game = null;
+	state.attached = false;
+	state.queue = [];
+	state.act = null;
+	state.tier = null;
+	state.siege = false;
+	state.craft = false;
+	pushSnapshot();
+}
+
+/** A read failed because the CDP link is gone, not because the game refused. */
+function isLost(error: unknown): boolean {
+	if (error instanceof CDPError || error instanceof NotAttached) return true;
+	return error instanceof Error && /CDP connection closed/.test(error.message);
 }
 
 /** One attach at a time: two clicks must not create two watchers. */
@@ -205,7 +241,9 @@ function startStateSync(): void {
 					pushSnapshot();
 				}
 			})
-			.catch(() => {});
+			.catch((error: unknown) => {
+				if (isLost(error)) gameLost("game detached");
+			});
 	}, 2000);
 }
 
@@ -321,6 +359,7 @@ async function runAction(action: ActionRequest): Promise<ActionResult> {
 	try {
 		result = await dispatch(action);
 	} catch (error) {
+		if (isLost(error)) gameLost("game detached");
 		result = fail(message(error));
 	} finally {
 		release?.();
@@ -407,20 +446,105 @@ function setStopped({ stopped }: StopRequest): ActionResult {
 	return ok();
 }
 
+// -- launch ----------------------------------------------------------------
+
+const launcher = new Launcher({
+	settings,
+	spawn: (argv, env) => {
+		const child = Bun.spawn(argv, { env, stdio: ["ignore", "ignore", "ignore"] });
+		return { pid: child.pid };
+	},
+	kill: async (pattern) => {
+		const quiet = { stdout: "ignore", stderr: "ignore" } as const;
+		if (process.platform === "win32") Bun.spawnSync(["taskkill", "/IM", pattern, "/F"], quiet);
+		else Bun.spawnSync(["pkill", "-f", pattern], quiet);
+	},
+	portOpen: (port) => probePort(port),
+});
+
+async function probePort(port = settings.get().cdpPort): Promise<boolean> {
+	try {
+		const res = await fetch(`http://127.0.0.1:${port}/json`, {
+			signal: AbortSignal.timeout(1500),
+		});
+		if (!res.ok) return false;
+		await res.json().catch(() => null);
+		return true;
+	} catch {
+		return false;
+	}
+}
+
+/** Which launch stage failed, in the error the view shows. */
+function launchStage(result: { stage: string; error?: string }): ActionResult {
+	return fail(`${result.stage}: ${result.error ?? "launch failed"}`);
+}
+
+async function launchGame(): Promise<ActionResult> {
+	// A running game only needs the attach loop, never a second spawn.
+	if (await probePort()) return ok();
+	const launched = await launcher.hardLaunch();
+	return launched.ok ? ok() : launchStage(launched);
+}
+
+async function relaunchGame(): Promise<ActionResult> {
+	try {
+		await launcher.quitGame();
+	} catch (error) {
+		return fail(`kill: ${message(error)}`);
+	}
+	const launched = await launcher.hardLaunch();
+	return launched.ok ? ok() : launchStage(launched);
+}
+
+async function quitGame(): Promise<ActionResult> {
+	try {
+		await launcher.quitGame();
+		return ok();
+	} catch (error) {
+		return fail(`kill: ${message(error)}`);
+	}
+}
+
+/** While detached, probe the CDP port and attach when the game answers. */
+function watchForGame(): void {
+	let probing = false;
+	const pass = (): void => {
+		if (probing) return;
+		probing = true;
+		void (async () => {
+			try {
+				if (game) {
+					if (!state.gameRunning) {
+						state.gameRunning = true;
+						pushSnapshot();
+					}
+					return;
+				}
+				const open = await probePort();
+				if (open !== state.gameRunning) {
+					state.gameRunning = open;
+					pushSnapshot();
+				}
+				if (open && !attaching) {
+					// A game still loading may refuse; the next probe retries.
+					await attachOnce().catch(() => {});
+				}
+			} finally {
+				probing = false;
+			}
+		})();
+	};
+	setInterval(pass, 2000);
+	pass();
+}
+
 // -- RPC --------------------------------------------------------------------
 
 const rpc = BrowserView.defineRPC<ShellRPC>({
 	handlers: {
 		requests: {
 			getSnapshot: () => snapshot(),
-			attachGame: async () => {
-				try {
-					await attachOnce();
-					return ok();
-				} catch (error) {
-					return fail(message(error));
-				}
-			},
 			runAction: (action) => runAction(action),
 			setToggle: (request) => setToggle(request),
 			setAdvancePolicy: ({ policy }) => {
@@ -440,6 +564,9 @@ const rpc = BrowserView.defineRPC<ShellRPC>({
 				return ok();
 			},
 			checkUpdates: () => runUpdateCheck(),
+			launchGame: () => launchGame(),
+			relaunchGame: () => relaunchGame(),
+			quitGame: () => quitGame(),
 			inventoryRead: () => readInventory(),
 			inventorySort: ({ container }) => sortInventory(container),
 			inventoryUndo: () => undoInventory(),
@@ -497,9 +624,6 @@ function paintTray(): void {
 			action: state.stopped ? "resume" : "stop",
 		},
 		{ type: "normal", label: "Check for updates", action: "update" },
-		...(state.attached
-			? []
-			: ([{ type: "normal", label: "Attach game", action: "attach" }] as const)),
 		{ type: "divider" },
 		{ type: "normal", label: "Quit", action: "quit" },
 	]);
@@ -530,9 +654,6 @@ tray.on("tray-clicked", (event) => {
 		case "update":
 			void runUpdateCheck();
 			break;
-		case "attach":
-			void attachOnce().catch((error: unknown) => notify("d2-lite", message(error)));
-			break;
 		case "quit":
 			Utils.quit();
 			break;
@@ -555,3 +676,5 @@ try {
 } catch (error) {
 	console.warn("global stop hotkey unavailable:", error);
 }
+
+watchForGame();

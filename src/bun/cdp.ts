@@ -28,11 +28,13 @@ export class CDP {
 	private readonly pending = new Map<number, Pending>();
 	private readonly eventLog: CDPEvent[] = [];
 	private readonly waiters: EventWaiter[] = [];
+	private readonly closeHandlers = new Set<() => void>();
 	private closed = false;
 
 	private constructor(private readonly ws: WebSocket) {
 		ws.addEventListener("message", (event) => this.onMessage(String(event.data)));
 		ws.addEventListener("close", () => this.shutdown());
+		ws.addEventListener("error", () => this.shutdown());
 	}
 
 	static async connect(port: number, timeoutMs = 15000): Promise<CDP> {
@@ -138,7 +140,27 @@ export class CDP {
 		} catch {}
 	}
 
+	/**
+	 * Be told when the connection dies (socket close, error or an explicit
+	 * close). Returns an unsubscribe; fires immediately when already closed.
+	 */
+	onClose(handler: () => void): () => void {
+		if (this.closed) {
+			handler();
+			return () => {};
+		}
+		this.closeHandlers.add(handler);
+		return () => {
+			this.closeHandlers.delete(handler);
+		};
+	}
+
+	get isClosed(): boolean {
+		return this.closed;
+	}
+
 	private shutdown(): void {
+		if (this.closed) return;
 		this.closed = true;
 		const error = new CDPError("CDP connection closed");
 		for (const { reject } of this.pending.values()) reject(error);
@@ -147,6 +169,12 @@ export class CDP {
 			clearTimeout(waiter.timer);
 			waiter.reject(error);
 		}
+		for (const handler of this.closeHandlers) {
+			try {
+				handler();
+			} catch {}
+		}
+		this.closeHandlers.clear();
 	}
 
 	private onMessage(raw: string): void {

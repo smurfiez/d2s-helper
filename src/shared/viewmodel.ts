@@ -13,6 +13,8 @@ export type QueueCard =
 
 export type Snapshot = {
 	attached: boolean;
+	/** The game's CDP port answers, whether or not the helper is attached. */
+	gameRunning: boolean;
 	gameBuild: string | null;
 	stampMismatch: boolean;
 	act: number | null;

@@ -18,6 +18,7 @@ import {
 	STASH_GRID,
 	type GridSize,
 } from "../../shared/sortplan";
+import { itemIconSvg } from "../icons";
 
 /** 28 px item cells - the one grid size the helper draws. */
 const CELL = 28;
@@ -63,44 +64,50 @@ function ensureStyles(): void {
 	if (document.getElementById(STYLE_ID)) return;
 	const style = document.createElement("style");
 	style.id = STYLE_ID;
-	style.textContent = `
-.inv-card { position: relative; }
-.inv-block { display: flex; flex-direction: column; gap: 4px; }
+	style.textContent = `.inv-card { position: relative; }
+.inv-block { display: flex; flex-direction: column; gap: 8px; }
 .inv-head { display: flex; align-items: center; gap: 8px; }
-.inv-label { flex: 1; color: var(--ash); font: 500 10px var(--mono); letter-spacing: 0.04em; text-transform: uppercase; }
-.inv-grid { position: relative; flex: none; border: 1px solid var(--line); background-color: var(--iron-0);
+.inv-label { flex: 1; color: var(--muted); font: 600 13px var(--sans); letter-spacing: 0; text-transform: none; }
+.inv-grid { position: relative; flex: none; border: 1px solid var(--line); border-radius: 8px;
+    background-color: var(--bg);
     background-image: linear-gradient(to right, var(--line) 1px, transparent 1px),
         linear-gradient(to bottom, var(--line) 1px, transparent 1px);
     background-size: var(--cell) var(--cell); }
-.inv-tile { position: absolute; box-sizing: border-box; overflow: hidden; padding: 1px 2px;
-    border: 1px solid var(--line); background: var(--iron-2); color: var(--bone);
-    font: 400 9px/1.1 var(--sans); cursor: default; }
-.inv-tile:hover { border-color: var(--bone); z-index: 2; }
-.inv-tile[data-rarity="unique"] { border-color: var(--lamp-wait); }
-.inv-tile[data-rarity="set"] { border-color: var(--lamp-ok); }
-.inv-tile[data-rarity="rare"] { border-color: var(--lamp-boon); }
-.inv-tile[data-rarity="magic"] { border-color: var(--lamp-portal); }
+.inv-tile { position: absolute; box-sizing: border-box; overflow: hidden; padding: 2px 3px;
+    border: 1px solid var(--line); border-radius: 4px; background: var(--surface); color: var(--ink);
+    font: 400 9px/1.1 var(--sans); cursor: default; display: flex; align-items: flex-start; gap: 2px; }
+.inv-tile:hover { border-color: var(--accent); z-index: 2; }
+.inv-tile .item-icon { flex: none; width: 14px; height: 14px; }
+.inv-tile[data-rarity="unique"] { border-color: var(--wait); }
+.inv-tile[data-rarity="unique"] .item-icon { color: var(--wait); }
+.inv-tile[data-rarity="set"] { border-color: var(--ok); }
+.inv-tile[data-rarity="set"] .item-icon { color: var(--ok); }
+.inv-tile[data-rarity="rare"] { border-color: var(--boon); }
+.inv-tile[data-rarity="rare"] .item-icon { color: var(--boon); }
+.inv-tile[data-rarity="magic"] { border-color: var(--info); }
+.inv-tile[data-rarity="magic"] .item-icon { color: var(--info); }
 .inv-tile-name { pointer-events: none; }
-.inv-tabs { display: flex; gap: 2px; }
-.inv-tab { flex: 1; height: 18px; border: 1px solid var(--line); background: var(--iron-1);
-    color: var(--ash); font: 500 10px var(--mono); cursor: pointer; }
-.inv-tab[aria-pressed="true"] { background: var(--bone); color: var(--iron-0); border-color: var(--bone); }
+.inv-tabs { display: flex; flex-wrap: wrap; gap: 4px; }
+.inv-tab { min-height: 32px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px;
+    background: var(--surface); color: var(--muted); font: 500 12px var(--sans); cursor: pointer; }
+.inv-tab[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); border-color: #cfe0d7; }
 .inv-card button:disabled { opacity: 0.45; cursor: default; }
-.inv-held { margin: 0; padding: 3px 6px; border: 1px solid var(--lamp-wait);
-    color: var(--lamp-wait); font: 500 10px var(--mono); }
-.inv-status { margin: 0; color: var(--ash); font: 400 10px var(--mono); }
-.inv-actions { display: flex; gap: 4px; }
+.inv-held { margin: 0; padding: 6px 10px; border: 1px solid #ead9b8; border-radius: 8px;
+    background: #fdf7ea; color: var(--wait); font: 500 12px var(--sans); }
+.inv-status { margin: 0; color: var(--muted); font: 400 12px var(--sans); }
+.inv-actions { display: flex; gap: 8px; }
 .inv-actions .act { flex: 1; }
-.inv-equipped { display: flex; flex-direction: column; gap: 1px; margin: 0; }
-.inv-equip-row { display: flex; gap: 6px; font-size: 11px; }
-.inv-slot { flex: 0 0 64px; color: var(--ash); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.inv-equipped { display: flex; flex-direction: column; gap: 2px; margin: 0; }
+.inv-equip-row { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+.inv-equip-row .item-icon { flex: none; width: 14px; height: 14px; color: var(--muted); }
+.inv-slot { flex: 0 0 72px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .inv-equip-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.inv-tooltip { position: absolute; z-index: 10; max-width: 220px; padding: 4px 6px;
-    border: 1px solid var(--bone); background: var(--iron-0); color: var(--bone);
-    font: 400 11px/1.35 var(--sans); pointer-events: none; }
-.inv-tip-name { font-weight: 600; margin-bottom: 2px; }
-.inv-tip-line { color: var(--ash); }
-.inv-empty { font-size: 11px; }
+.inv-tooltip { position: absolute; z-index: 10; max-width: 240px; padding: 8px 10px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink);
+    font: 400 12px/1.4 var(--sans); box-shadow: var(--shadow); pointer-events: none; }
+.inv-tip-name { font-weight: 600; margin-bottom: 4px; }
+.inv-tip-line { color: var(--muted); }
+.inv-empty { font-size: 13px; color: var(--muted); }
 `;
 	document.head.append(style);
 }
@@ -260,6 +267,7 @@ export function mountInventoryCard(mount: HTMLElement, host: InventoryHost): Inv
 		tile.style.width = `${item.w * CELL}px`;
 		tile.style.height = `${item.h * CELL}px`;
 		tile.setAttribute("aria-label", item.name);
+		tile.append(itemIconSvg(item.base, item.type));
 		tile.append(el("span", "inv-tile-name", item.w * item.h > 1 ? item.name : item.name.slice(0, 1)));
 		bindTooltip(tile, item);
 		return tile;
@@ -285,6 +293,7 @@ export function mountInventoryCard(mount: HTMLElement, host: InventoryHost): Inv
 		for (const [slot, item] of entries) {
 			const row = el("div", "inv-equip-row");
 			row.append(el("span", "inv-slot", slot));
+			row.append(itemIconSvg(item.base, item.type));
 			const name = el("span", "inv-equip-name", item.name);
 			bindTooltip(name, item);
 			row.append(name);

@@ -35,8 +35,6 @@ export type ShellRPC = {
 	bun: {
 		requests: {
 			getSnapshot: { params: undefined; response: Snapshot };
-			/** Attach to the running game (the Forge card's Attach button). */
-			attachGame: { params: undefined; response: ActionResult };
 			runAction: { params: ActionRequest; response: ActionResult };
 			setToggle: { params: ToggleRequest; response: ActionResult };
 			setAdvancePolicy: { params: { policy: AdvancePolicy }; response: ActionResult };
@@ -45,6 +43,12 @@ export type ShellRPC = {
 			setWindowMode: { params: { mode: WindowMode }; response: ActionResult };
 			/** Ask the release host for an update; the result lands in Snapshot.update. */
 			checkUpdates: { params: undefined; response: Snapshot["update"] };
+			/** Spawn the game and wait for its CDP port; the attach loop connects. */
+			launchGame: { params: undefined; response: ActionResult };
+			/** Kill, wait for the port to close, spawn and wait again. */
+			relaunchGame: { params: undefined; response: ActionResult };
+			/** Kill the game and wait for its port to close. */
+			quitGame: { params: undefined; response: ActionResult };
 			/** The hero's containers, null when not attached. */
 			inventoryRead: { params: undefined; response: InventorySnapshot | null };
 			/** Sort one container; keeps the returned undo for inventoryUndo. */

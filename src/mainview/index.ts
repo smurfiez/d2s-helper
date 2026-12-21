@@ -32,8 +32,10 @@ const byId = <T extends HTMLElement>(id: string): T => {
 
 const pill = byId<HTMLSpanElement>("pill");
 const pillText = byId<HTMLSpanElement>("pill-text");
-const connectBtn = byId<HTMLButtonElement>("connect");
+const launchBtn = byId<HTMLButtonElement>("launch");
+const relaunchBtn = byId<HTMLButtonElement>("relaunch");
 const updateChip = byId<HTMLSpanElement>("update");
+const updateText = byId<HTMLSpanElement>("update-text");
 const pinBtn = byId<HTMLButtonElement>("pin");
 const compactBtn = byId<HTMLButtonElement>("compact");
 const queueEl = byId<HTMLElement>("queue");
@@ -42,6 +44,7 @@ const stopBtn = byId<HTMLButtonElement>("stop");
 const buildStamp = byId<HTMLElement>("build-stamp");
 const updateStatus = byId<HTMLElement>("update-status");
 const checkUpdatesBtn = byId<HTMLButtonElement>("check-updates");
+const quitGameBtn = byId<HTMLButtonElement>("quit-game");
 const forgeMount = byId<HTMLElement>("forge-mount");
 const craftMount = byId<HTMLElement>("craft-mount");
 const siegeMount = byId<HTMLElement>("siege-mount");
@@ -109,7 +112,10 @@ function render(snapshot: Snapshot): void {
 			: snapshot.attached
 				? `Connected · ${roman(snapshot.act)}·${snapshot.tier ?? "?"}`
 				: "Not connected");
-	connectBtn.hidden = snapshot.attached;
+	// Launch only when nothing answers on the CDP port; Relaunch only when
+	// attached. A running game with no attachment just attaches itself.
+	launchBtn.hidden = snapshot.attached || snapshot.gameRunning;
+	relaunchBtn.hidden = !snapshot.attached;
 
 	document.querySelectorAll<HTMLButtonElement>("button[data-policy]").forEach((button) => {
 		button.setAttribute(
@@ -126,7 +132,7 @@ function render(snapshot: Snapshot): void {
 
 	if (snapshot.update?.available) {
 		updateChip.hidden = false;
-		updateChip.textContent = snapshot.update.version
+		updateText.textContent = snapshot.update.version
 			? `Update ${snapshot.update.version}`
 			: "Update available";
 		updateChip.title = "An update is available";
@@ -293,11 +299,6 @@ const forgeCard = createForgeCard({
 		),
 	stopped: () => stopped,
 	attached: () => current?.attached ?? false,
-	attach: async () => {
-		const result = await rpc.request.attachGame();
-		if (!result.ok) throw new Error(result.error);
-		await refresh();
-	},
 });
 
 const inventoryCard = mountInventoryCard(bagMount, {
@@ -417,6 +418,10 @@ function paintWindowMode(): void {
 	document.body.classList.toggle("compact", compact);
 	compactBtn.setAttribute("aria-pressed", String(compact));
 	compactBtn.title = compact ? "Expand window" : "Compact window";
+	compactBtn.setAttribute("aria-label", compact ? "Expand window" : "Compact window");
+	compactBtn
+		.querySelector("use")
+		?.setAttribute("href", compact ? "#icon-expand" : "#icon-compact");
 }
 
 compactBtn.addEventListener("click", () => {
@@ -429,14 +434,36 @@ pinBtn.addEventListener("click", () => {
 	void setToggle("alwaysOnTop", !(current?.settings.alwaysOnTop ?? false));
 });
 
-connectBtn.addEventListener("click", async () => {
-	connectBtn.disabled = true;
-	connectBtn.textContent = "Connecting…";
+launchBtn.addEventListener("click", async () => {
+	launchBtn.disabled = true;
+	launchBtn.textContent = "Launching…";
 	const result: ActionResult = await rpc.request
-		.attachGame()
+		.launchGame(undefined, { maxRequestTime: 60_000 })
 		.catch((error: unknown) => ({ ok: false as const, error: String(error) }));
-	connectBtn.disabled = false;
-	connectBtn.textContent = "Connect";
+	launchBtn.disabled = false;
+	launchBtn.textContent = "Launch game";
+	if (!result.ok) flash(result.error);
+	await refresh();
+});
+
+relaunchBtn.addEventListener("click", async () => {
+	relaunchBtn.disabled = true;
+	relaunchBtn.textContent = "Relaunching…";
+	const result: ActionResult = await rpc.request
+		.relaunchGame(undefined, { maxRequestTime: 60_000 })
+		.catch((error: unknown) => ({ ok: false as const, error: String(error) }));
+	relaunchBtn.disabled = false;
+	relaunchBtn.textContent = "Relaunch";
+	if (!result.ok) flash(result.error);
+	await refresh();
+});
+
+quitGameBtn.addEventListener("click", async () => {
+	quitGameBtn.disabled = true;
+	const result: ActionResult = await rpc.request
+		.quitGame(undefined, { maxRequestTime: 60_000 })
+		.catch((error: unknown) => ({ ok: false as const, error: String(error) }));
+	quitGameBtn.disabled = false;
 	if (!result.ok) flash(result.error);
 	await refresh();
 });
