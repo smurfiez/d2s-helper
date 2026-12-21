@@ -155,6 +155,17 @@ export class Game {
 		return typeof value === "number" ? value : null;
 	}
 
+	/**
+	 * One left-click at viewport CSS coordinates, as mousePressed then
+	 * mouseReleased. This is the raw primitive: callers guard the action
+	 * (pressWorld, pressPortal, clickExit) and decide where the press goes.
+	 */
+	async press(x: number, y: number): Promise<void> {
+		const base = { x, y, button: "left", clickCount: 1, pointerType: "mouse" };
+		await this.cdp.send("Input.dispatchMouseEvent", { type: "mousePressed", ...base });
+		await this.cdp.send("Input.dispatchMouseEvent", { type: "mouseReleased", ...base });
+	}
+
 	async online(): Promise<boolean> {
 		return (await this.state()).online === true;
 	}
