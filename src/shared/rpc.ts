@@ -1,4 +1,4 @@
-import type { Settings, Toggle } from "../bun/settings";
+import type { AdvancePolicy, Settings, Toggle } from "../bun/settings";
 import type { GameAction } from "./actions";
 import type { Snapshot } from "./viewmodel";
 
@@ -27,6 +27,7 @@ export type ShellRPC = {
 			getSnapshot: { params: undefined; response: Snapshot };
 			runAction: { params: ActionRequest; response: ActionResult };
 			setToggle: { params: ToggleRequest; response: ActionResult };
+			setAdvancePolicy: { params: { policy: AdvancePolicy }; response: ActionResult };
 			setStopped: { params: StopRequest; response: ActionResult };
 		};
 		messages: Record<string, never>;
@@ -39,4 +40,4 @@ export type ShellRPC = {
 	};
 };
 
-export type { Settings, Toggle };
+export type { AdvancePolicy, Settings, Toggle };

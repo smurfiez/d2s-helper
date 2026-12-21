@@ -291,6 +291,39 @@ button {
     color: var(--iron-0);
 }
 
+/* Portal gates: a square segmented row, the active policy inverted */
+
+.gates {
+    display: flex;
+    flex: 0 0 var(--cell);
+    border-top: 1px solid var(--line);
+}
+
+.gates button {
+    flex: 1;
+    height: var(--cell);
+    border: 0;
+    border-right: 1px solid var(--line);
+    background: var(--iron-1);
+    color: var(--ash);
+    font: 500 11px var(--mono), monospace;
+    cursor: pointer;
+}
+
+.gates button:last-child {
+    border-right: 0;
+}
+
+.gates button[aria-pressed="true"] {
+    background: var(--bone);
+    color: var(--iron-0);
+}
+
+.gates button:focus-visible {
+    outline: 1px solid var(--bone);
+    outline-offset: -3px;
+}
+
 /* Stop latch */
 
 .latch {

@@ -96,6 +96,11 @@ const rpc = BrowserView.defineRPC<ShellRPC>({
 			getSnapshot: () => snapshot(),
 			runAction: (action) => runAction(action),
 			setToggle: (request) => setToggle(request),
+			setAdvancePolicy: ({ policy }) => {
+				settings.update({ advancePolicy: policy });
+				pushSnapshot();
+				return { ok: true };
+			},
 			setStopped: (request) => setStopped(request),
 		},
 		messages: {},

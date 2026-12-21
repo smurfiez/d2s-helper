@@ -18,6 +18,10 @@
     <main id="queue" aria-live="polite">
         <p class="empty">Nothing needs you.</p>
     </main>
+    <nav class="gates" id="gates" aria-label="Advance policy">
+        <button type="button" data-policy="next" aria-pressed="true">Next tier</button>
+        <button type="button" data-policy="repeat" aria-pressed="false">Same tier</button>
+    </nav>
     <nav class="dock" id="dock" aria-label="Game actions">
         <button type="button" data-kind="game-api" data-name="forge">Forge</button>
         <button type="button" data-kind="game-api" data-name="startCraft">Craft</button>

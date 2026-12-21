@@ -2,6 +2,7 @@ import { Electroview } from "electrobun/view";
 import type {
 	ActionRequest,
 	ActionResult,
+	AdvancePolicy,
 	ShellRPC,
 	ToggleRequest,
 } from "../shared/rpc";
@@ -28,6 +29,7 @@ const dock = byId<HTMLElement>("dock");
 const stopBtn = byId<HTMLButtonElement>("stop");
 const pinBtn = byId<HTMLButtonElement>("pin");
 const compactBtn = byId<HTMLButtonElement>("compact");
+const gates = byId<HTMLElement>("gates");
 
 const COMPACT_KEY = "d2s.compact";
 
@@ -72,6 +74,12 @@ function render(snapshot: Snapshot): void {
 	stopBtn.setAttribute("aria-pressed", String(stopped));
 	stopBtn.title = stopped ? "Release the stop latch" : "Latch the watcher";
 	pinBtn.setAttribute("aria-pressed", String(snapshot.settings.alwaysOnTop));
+	for (const button of gates.querySelectorAll<HTMLButtonElement>("button[data-policy]")) {
+		button.setAttribute(
+			"aria-pressed",
+			String(button.dataset["policy"] === snapshot.settings.advancePolicy),
+		);
+	}
 	stateText.textContent = formatState(snapshot);
 	buildText.textContent = snapshot.stampMismatch
 		? `${snapshot.gameBuild ?? "fixtures"} · stamp mismatch`
@@ -254,6 +262,13 @@ async function setToggle(
 	if (!result.ok) flash(result.error);
 }
 
+async function setAdvancePolicy(policy: AdvancePolicy): Promise<void> {
+	const result: ActionResult = await rpc.request
+		.setAdvancePolicy({ policy })
+		.catch((error: unknown) => ({ ok: false as const, error: String(error) }));
+	if (!result.ok) flash(result.error);
+}
+
 function paintCompact(): void {
 	document.body.classList.toggle("compact", compact);
 	compactBtn.textContent = compact ? "expand" : "compact";
@@ -280,6 +295,12 @@ window.addEventListener("keydown", (event) => {
 	if (!stopKeydown(event)) return;
 	event.preventDefault();
 	void setStopped(true);
+});
+
+gates.querySelectorAll<HTMLButtonElement>("button[data-policy]").forEach((button) => {
+	button.addEventListener("click", () => {
+		void setAdvancePolicy(button.dataset["policy"] as AdvancePolicy);
+	});
 });
 
 dock
