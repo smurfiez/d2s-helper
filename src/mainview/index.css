@@ -1,55 +1,39 @@
-@font-face {
-    font-family: "IBM Plex Sans Condensed";
-    src: url("fonts/IBMPlexSansCondensed-Regular.woff2") format("woff2");
-    font-weight: 400;
-    font-style: normal;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: "IBM Plex Sans Condensed";
-    src: url("fonts/IBMPlexSansCondensed-SemiBold.woff2") format("woff2");
-    font-weight: 600;
-    font-style: normal;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: "IBM Plex Mono";
-    src: url("fonts/IBMPlexMono-Regular.woff2") format("woff2");
-    font-weight: 400;
-    font-style: normal;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: "IBM Plex Mono";
-    src: url("fonts/IBMPlexMono-Medium.woff2") format("woff2");
-    font-weight: 500;
-    font-style: normal;
-    font-display: swap;
-}
-
 :root {
-    --iron-0: #131210;
-    --iron-1: #1b1916;
-    --iron-2: #24211d;
-    --line: #332f29;
-    --bone: #e8e2d4;
-    --ash: #8f897b;
-    --lamp-ok: #7ca86b;
-    --lamp-wait: #d9a441;
-    --lamp-portal: #5b9ec9;
-    --lamp-boon: #9a7bc4;
-    --lamp-stop: #c4442e;
+    /* Linen palette */
+    --bg: #f7f4ee;
+    --surface: #ffffff;
+    --surface-2: #f1ede4;
+    --ink: #23201b;
+    --muted: #6e675c;
+    --line: #e4ded2;
+    --accent: #1f5e4b;
+    --accent-ink: #ffffff;
+    --ok: #2f7d5b;
+    --wait: #b5791f;
+    --danger: #b23a2e;
+    --info: #2f6fa3;
+    --boon: #7457a8;
+
+    /* Metrics and type */
     --cell: 28px;
-    --sans: "IBM Plex Sans Condensed";
-    --mono: "IBM Plex Mono";
+    --sans: -apple-system, "Segoe UI", system-ui, sans-serif;
+    --mono: ui-monospace, "SF Mono", Consolas, monospace;
+
+    /* Legacy aliases: the card modules still use these names */
+    --iron-0: var(--bg);
+    --iron-1: var(--surface);
+    --iron-2: var(--surface-2);
+    --bone: var(--ink);
+    --ash: var(--muted);
+    --lamp-ok: var(--ok);
+    --lamp-wait: var(--wait);
+    --lamp-portal: var(--info);
+    --lamp-boon: var(--boon);
+    --lamp-stop: var(--danger);
 }
 
 * {
     box-sizing: border-box;
-    border-radius: 0;
 }
 
 html,
@@ -62,16 +46,16 @@ body {
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    background: var(--iron-0);
-    color: var(--bone);
-    font: 400 13px/1.35 var(--sans), system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    font: 400 13px/1.45 var(--sans);
     -webkit-user-select: none;
     user-select: none;
 }
 
 button {
-    border-radius: 0;
-    font-family: var(--sans);
+    border-radius: 10px;
+    font: inherit;
 }
 
 .mono {
